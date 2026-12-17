@@ -45,6 +45,7 @@ const LINES = {
     "nova-trackers": ["usa meu cupomzinho? 🥺", "por favorzinho... cupom BEVILAX 🥺👉👈", "usa meu cupom, vai 🥺"],
     contato: ["manda um salve!", "bora fazer uma parceria?"],
     sobre: ["essa é a minha história", "prazer, Bevilax!"],
+    loja: ["olha minha lojinha! 🛍️", "dá uma passada na Jinxxy 👀", "segue a loja lá, vai 🥺"],
   },
 };
 
@@ -430,6 +431,8 @@ export function initPet() {
 
     x = Math.max(0, Math.min(window.innerWidth - W, x));
     y = Math.max(64, Math.min(window.innerHeight - H, y));
+    root.classList.toggle("edge-right", x > window.innerWidth - W - 110);
+    root.classList.toggle("edge-left", x < 110);
     root.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     sprite.style.backgroundPosition = `${-frame * FRAME_W}px ${-ROW[dir] * FRAME_H}px`;
     requestAnimationFrame(tick);

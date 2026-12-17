@@ -169,7 +169,31 @@ export const SITE_CONFIG = {
         icon: "twitch",
         accent: "#9146FF",
       },
+      {
+        name: "Jinxxy",
+        handle: "Minha loja",
+        url: "https://jinxxy.com/bevilax",
+        icon: "jinxxy",
+        accent: "#FF4FA3",
+      },
     ],
+  },
+
+  // --------------------------------------------------------------------------
+  // LOJA NA JINXXY — destaque
+  // Quando lançar um produto, mude "launch" para true para mostrar o selo.
+  // --------------------------------------------------------------------------
+  store: {
+    url: "https://jinxxy.com/bevilax",
+    launch: false,
+    launchLabel: "LANÇAMENTO",
+    heroPill: "Minha loja na Jinxxy",
+    eyebrow: "LOJA OFICIAL • JINXXY",
+    heading: "Minha Loja na Jinxxy",
+    text: "Avatares, assets e criações para VRChat feitos por mim. Dá uma passada lá e segue a loja pra não perder nada.",
+    ctaLabel: "Visitar a loja",
+    image: "assets/sona/sona-06.jpg",
+    imageAlt: "Sona de BEVILAX — loja na Jinxxy",
   },
 
   // --------------------------------------------------------------------------

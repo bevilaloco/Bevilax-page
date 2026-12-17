@@ -24,7 +24,8 @@
   <link rel="stylesheet" href="css/styles.css?v=20261217" />
   <link rel="stylesheet" href="css/sections.css?v=20261217" />
   <link rel="stylesheet" href="css/motion.css?v=20261217" />
-  <link rel="stylesheet" href="css/pet.css?v=20261217b" />
+  <link rel="stylesheet" href="css/store.css?v=20261217d" />
+  <link rel="stylesheet" href="css/pet.css?v=20261217d" />
 </head>
 <body>
   <!-- Fundo atmosférico com profundidade e elementos flutuantes -->
@@ -44,6 +45,7 @@
       </a>
 
       <ul class="nav-links" id="nav-links">
+        <li><a href="#loja" class="nav-store-link">Loja<span class="nav-new-dot" aria-hidden="true"></span></a></li>
         <li><a href="#sobre">Sobre</a></li>
         <li><a href="#galeria">Sona</a></li>
         <li><a href="#redes">Redes</a></li>
@@ -88,6 +90,7 @@
 
     <!-- Drawer Mobile -->
     <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <a href="#loja">🛍️ Loja</a>
       <a href="#sobre">Sobre Mim</a>
       <a href="#galeria">Galeria da Sona</a>
       <a href="#redes">Redes Sociais</a>
@@ -102,6 +105,11 @@
     <section class="hero-section" id="inicio">
       <div class="container hero-grid">
         <div class="hero-content">
+          <a class="hero-store-pill" id="hero-store-pill" href="#loja" data-reveal>
+            <img class="store-pill-icon" src="assets/icons/jinxxy.png" alt="" width="20" height="20" />
+            <span id="hero-store-pill-text">Produto novo na minha loja</span>
+            <span aria-hidden="true">→</span>
+          </a>
           <div class="hero-badge" data-reveal>
             <span class="pulse-dot" aria-hidden="true"></span>
             <span id="hero-badge-text">BEM-VINDO AO MEU UNIVERSO</span>
@@ -176,6 +184,30 @@
             <div id="spotify-iframe-target"></div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- LOJA NA JINXXY (destaque de lançamento) -->
+    <section class="section store-section" id="loja">
+      <div class="container">
+        <a class="store-card" id="store-card" href="https://jinxxy.com/bevilax" target="_blank" rel="noopener noreferrer" data-reveal>
+          <span class="store-card-glow" aria-hidden="true"></span>
+          <div class="store-media">
+            <img id="store-img" src="assets/sona/sona-06.jpg" alt="" loading="lazy" decoding="async" />
+            <span class="store-logo"><img src="assets/icons/jinxxy.png" alt="Jinxxy" width="44" height="44" /></span>
+            <span class="store-launch-badge" id="store-launch-badge"><span class="pulse-dot" aria-hidden="true"></span><span id="store-launch-label">LANÇAMENTO HOJE</span></span>
+          </div>
+          <div class="store-info">
+            <span class="section-eyebrow store-eyebrow" id="store-eyebrow">LOJA OFICIAL • JINXXY</span>
+            <h2 class="store-heading" id="store-heading">Minha Loja na Jinxxy</h2>
+            <p class="store-text" id="store-text"></p>
+            <span class="btn btn-primary store-cta">
+              <img src="assets/icons/jinxxy.png" alt="" width="20" height="20" style="border-radius:50%" />
+              <span id="store-cta-label">Ver na loja</span>
+              <span aria-hidden="true">↗</span>
+            </span>
+          </div>
+        </a>
       </div>
     </section>
 
@@ -376,6 +408,6 @@
   </div>
 
   <!-- Scripts modulares -->
-  <script type="module" src="js/main.js?v=20261217"></script>
+  <script type="module" src="js/main.js?v=20261217d"></script>
 </body>
 </html>

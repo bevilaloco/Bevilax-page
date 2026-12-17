@@ -1,0 +1,111 @@
+/* LOJA NA JINXXY — destaque */
+
+/* pílula no topo da página inicial */
+.hero-store-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-decoration: none;
+  background: linear-gradient(var(--bg-elevated, #0e0e14), var(--bg-elevated, #0e0e14)) padding-box,
+              linear-gradient(90deg, #ff4fa3, var(--accent-bright), #a855f7, #ff4fa3) border-box;
+  background-size: 100% 100%, 300% 100%;
+  border: 1.5px solid transparent;
+  animation: storeBorder 4s linear infinite;
+  transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
+}
+.hero-store-pill:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(255, 79, 163, 0.3); }
+.store-pill-icon { border-radius: 50%; display: block; }
+@keyframes storeBorder { to { background-position: 0 0, 300% 0; } }
+
+/* link do menu */
+.nav-store-link { position: relative; color: #ff7ab8 !important; }
+.nav-new-dot {
+  position: absolute; top: -2px; right: -9px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #ff4fa3; box-shadow: 0 0 8px #ff4fa3;
+  animation: pulseRing 1.6s ease-out infinite;
+}
+
+/* card principal */
+.store-section { padding-top: 40px; }
+.store-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  isolation: isolate;
+  background: linear-gradient(var(--bg-elevated, #0e0e14), var(--bg-elevated, #0e0e14)) padding-box,
+              linear-gradient(120deg, #ff4fa3, var(--accent), #a855f7, #ff4fa3) border-box;
+  background-size: 100% 100%, 300% 300%;
+  border: 1.5px solid transparent;
+  animation: storeBorder 6s linear infinite;
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s ease;
+}
+.store-card:hover { transform: translateY(-4px); box-shadow: 0 24px 60px rgba(255, 79, 163, 0.22); }
+.store-card-glow {
+  position: absolute; inset: -40%;
+  background: radial-gradient(circle at 70% 40%, rgba(255, 79, 163, 0.18), transparent 45%),
+              radial-gradient(circle at 20% 80%, rgba(168, 85, 247, 0.14), transparent 40%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.store-media { position: relative; min-height: 300px; overflow: hidden; }
+.store-media > img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center 45%;
+  transition: transform 0.8s var(--ease-out);
+}
+.store-card:hover .store-media > img { transform: scale(1.06); }
+.store-media::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 55%, var(--bg-elevated, #0e0e14));
+}
+.store-logo {
+  position: absolute; left: 18px; top: 18px; z-index: 2;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+.store-logo img { display: block; border-radius: 50%; }
+.store-launch-badge {
+  position: absolute; left: 72px; top: 26px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px;
+  font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+  color: #fff; background: #ff4fa3;
+  box-shadow: 0 0 18px rgba(255, 79, 163, 0.6);
+}
+
+.store-info {
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  gap: 14px;
+  padding: 44px 44px 44px 24px;
+}
+.store-eyebrow { color: #ff7ab8; }
+.store-heading {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4vw, 3rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+.store-text { margin: 0; color: var(--text-secondary); max-width: 46ch; line-height: 1.6; }
+.store-cta { margin-top: 6px; background: linear-gradient(135deg, #ff4fa3, var(--accent)); }
+
+@media (max-width: 760px) {
+  .store-card { grid-template-columns: 1fr; }
+  .store-media { min-height: 220px; }
+  .store-media::after { background: linear-gradient(180deg, transparent 50%, var(--bg-elevated, #0e0e14)); }
+  .store-info { padding: 8px 22px 28px; }
+}

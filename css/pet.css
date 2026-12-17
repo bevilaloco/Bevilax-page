@@ -161,3 +161,11 @@
 @media (prefers-reduced-motion: reduce) {
   .bevi-pet .bevi-body { animation: none !important; }
 }
+
+/* balão perto das bordas da tela */
+.bevi-pet.edge-right .bevi-bubble { left: auto; right: -4px; transform: translate(0, 6px) scale(0.9); }
+.bevi-pet.edge-right .bevi-bubble.is-on { transform: translate(0, 0) scale(1); }
+.bevi-pet.edge-right .bevi-bubble::after { left: auto; right: 14px; }
+.bevi-pet.edge-left .bevi-bubble { left: -4px; transform: translate(0, 6px) scale(0.9); }
+.bevi-pet.edge-left .bevi-bubble.is-on { transform: translate(0, 0) scale(1); }
+.bevi-pet.edge-left .bevi-bubble::after { left: 14px; margin-left: 0; }

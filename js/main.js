@@ -1,10 +1,10 @@
-import { SITE_CONFIG } from "../config/site.config.js?v=20261217";
-import { getSocialIcon } from "./icons.js?v=20261217";
+import { SITE_CONFIG } from "../config/site.config.js?v=20261217d";
+import { getSocialIcon } from "./icons.js?v=20261217d";
 import { initThemeAndMotion } from "./theme.js?v=20261217";
 import { initSonaGallery } from "./gallery.js?v=20261217";
 import { initSpotifyPlayer } from "./spotify.js?v=20261217";
 import { initMotion, staggerChildren } from "./motion.js?v=20261217";
-import { initPet } from "./pet.js?v=20261217b";
+import { initPet } from "./pet.js?v=20261217d";
 
 function setText(id, text) {
   const el = document.getElementById(id);
@@ -256,11 +256,32 @@ function hydrateProjectsAndContact() {
   }
 }
 
+function hydrateStore() {
+  const st = SITE_CONFIG.store;
+  const section = document.getElementById("loja");
+  if (!st || !st.url) { section?.remove(); document.getElementById("hero-store-pill")?.remove(); return; }
+  const card = document.getElementById("store-card");
+  if (card) card.href = st.url;
+  const img = document.getElementById("store-img");
+  if (img && st.image) { img.src = st.image; img.alt = st.imageAlt || ""; }
+  setText("store-eyebrow", st.eyebrow);
+  setText("store-heading", st.heading);
+  setText("store-text", st.text);
+  setText("store-cta-label", st.ctaLabel);
+  setText("store-launch-label", st.launchLabel);
+  setText("hero-store-pill-text", st.heroPill);
+  if (!st.launch) {
+    document.getElementById("store-launch-badge")?.remove();
+    document.querySelector(".nav-new-dot")?.remove();
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   hydrateBrandAndHero();
   hydrateAbout();
   hydrateGalleryHeader();
   hydrateSocials();
+  hydrateStore();
   hydrateNovaTrackers();
   hydrateProjectsAndContact();
 

@@ -218,7 +218,7 @@ function hydrateProjectsAndContact() {
       .map((proj) => {
         const mediaHtml = proj.video
           ? `<video src="${proj.video}" autoplay muted loop playsinline preload="metadata"></video>`
-          : `<img src="${proj.image}" alt="${proj.title}" loading="lazy" decoding="async" />`;
+          : `<img src="${proj.image}" alt="${proj.title}"${proj.imagePosition ? ` style="--focus: ${proj.imagePosition}"` : ""} loading="lazy" decoding="async" />`;
 
         const linkHtml = proj.link
           ? `<a href="${proj.link}" target="_blank" rel="noopener noreferrer" class="project-link">${proj.linkLabel || "Ver mais"} ↗</a>`

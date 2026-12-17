@@ -235,6 +235,7 @@ export const SITE_CONFIG = {
         description:
           "Produções visuais, sessões fotográficas e momentos marcantes explorando mundos e avatares em realidade virtual.",
         image: "assets/sona/sona-05.jpg",
+        imagePosition: "center 52%", // Ajuste o enquadramento: 0% = topo, 100% = base
         video: "", // Opcional: "assets/projects/meu-video.mp4"
         link: "", // Opcional: URL do projeto
         linkLabel: "Ver Projeto",
@@ -245,6 +246,7 @@ export const SITE_CONFIG = {
         description:
           "Lives, vídeos curtos e colaborações criativas conectando estética, música e comunidade.",
         image: "assets/sona/sona-03.jpg",
+        imagePosition: "center 52%",
         video: "",
         link: "",
         linkLabel: "Explorar",

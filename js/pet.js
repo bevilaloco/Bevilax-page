@@ -7,8 +7,8 @@
  * Sprite: assets/pet/bevi-sprite.png (linhas: frente, costas, esquerda, direita)
  */
 
-const FRAME_W = 104;
-const FRAME_H = 188;
+const FRAME_W = 144;
+const FRAME_H = 212;
 const ROW = { down: 0, up: 1, left: 2, right: 3 };
 const STORAGE_KEY = "bevilax_pet_hidden";
 

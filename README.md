@@ -18,7 +18,7 @@ Site pessoal moderno, responsivo e altamente animado, desenvolvido com HTML5, CS
 ├── js/
 │   ├── main.js                 # Inicialização e preenchimento das seções via site.config.js
 │   ├── gallery.js              # Carrossel horizontal contínuo, pausa no hover, gestos e Lightbox
-│   ├── spotify.js              # Integração oficial Spotify Embed / iFrame API
+│   ├── spotify.js              # Player do Spotify (embed oficial, carrega sob demanda)
 │   ├── counter.js              # Contador de visitantes únicos via Supabase RPC
 │   ├── theme.js                # Alternador de tema, menu mobile, reveal e parallax
 │   └── icons.js                # Ícones SVG das plataformas

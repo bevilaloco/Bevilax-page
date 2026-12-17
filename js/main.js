@@ -4,6 +4,7 @@ import { initThemeAndMotion } from "./theme.js";
 import { initSonaGallery } from "./gallery.js";
 import { initSpotifyPlayer } from "./spotify.js";
 import { initVisitorCounter } from "./counter.js";
+import { initMotion, staggerChildren } from "./motion.js";
 
 function setText(id, text) {
   const el = document.getElementById(id);
@@ -145,8 +146,19 @@ function hydrateNovaTrackers() {
     logo.src = nt.logoSrc;
     logo.alt = nt.logoAlt;
   }
+  // O vídeo só é baixado quando aparece na tela, e pausa quando sai dela
   if (video && nt.videoSrc) {
-    video.src = nt.videoSrc;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          if (!video.src) video.src = nt.videoSrc;
+          video.play().catch(() => {});
+        } else if (video.src) {
+          video.pause();
+        }
+      });
+    }, { rootMargin: "150px" });
+    io.observe(video);
   }
 
   setText("nova-badge", nt.badge);
@@ -253,7 +265,9 @@ document.addEventListener("DOMContentLoaded", () => {
   hydrateProjectsAndContact();
 
   initSonaGallery(SITE_CONFIG.gallery);
+  staggerChildren(".socials-grid, .projects-grid, .about-highlights");
   initThemeAndMotion();
+  initMotion();
   initSpotifyPlayer(SITE_CONFIG.spotify);
   initVisitorCounter(SITE_CONFIG.visitorCounter);
 });

@@ -1,0 +1,99 @@
+/* ==========================================================================
+   ANIMAÇÕES EXTRAS — leves, só CSS + um pouco de JS (sem bibliotecas)
+   ========================================================================== */
+
+/* Barra de progresso da rolagem */
+.scroll-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px; width: 100%;
+  z-index: 200;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--scroll, 0));
+  background: linear-gradient(90deg, var(--accent), var(--accent-bright));
+  box-shadow: 0 0 12px var(--accent-glow);
+  pointer-events: none;
+}
+
+/* Header fica mais compacto ao rolar */
+.site-header { transition: top 0.4s var(--ease-out); }
+.site-header .nav-shell { transition: padding 0.4s var(--ease-out), box-shadow 0.4s var(--ease-out); }
+.site-header.is-scrolled { top: 8px; }
+.site-header.is-scrolled .nav-shell { box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); }
+
+/* Entrada da página inicial em sequência */
+.hero-section [data-reveal] { transition-delay: var(--d, 0s); }
+.hero-badge { --d: 0.05s; }
+.hero-title { --d: 0.15s; }
+.hero-subtitle { --d: 0.3s; }
+.hero-actions { --d: 0.42s; }
+.hero-quick-socials { --d: 0.54s; }
+.hero-visual { --d: 0.25s; }
+
+/* Brilho que passa pelo nome */
+.hero-title {
+  background-image: linear-gradient(110deg,
+    var(--text-primary) 0%, var(--text-primary) 38%,
+    var(--accent-bright) 50%,
+    var(--text-primary) 62%, var(--text-primary) 100%);
+  background-size: 250% 100%;
+  animation: titleShine 7s var(--ease-out) 1.2s infinite;
+}
+@keyframes titleShine {
+  0% { background-position: 100% 0; }
+  40%, 100% { background-position: 0% 0; }
+}
+
+/* Foto principal flutuando */
+.hero-sona-img { animation: heroFloat 6s ease-in-out infinite; }
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0) scale(1.02); }
+  50% { transform: translateY(-8px) scale(1.02); }
+}
+
+/* Itens de grade aparecem um depois do outro */
+[data-reveal][data-stagger] { transition-delay: calc(var(--i, 0) * 80ms); }
+
+/* Brilho que segue o mouse nos cards */
+.highlight-card, .social-card, .project-card { position: relative; isolation: isolate; }
+.highlight-card::after, .social-card::after, .project-card::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), var(--accent-soft), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+.highlight-card:hover::after, .social-card:hover::after, .project-card:hover::after { opacity: 1; }
+.highlight-card { transition: transform 0.35s var(--ease-out), border-color 0.35s ease; }
+.highlight-card:hover { transform: translateY(-4px); border-color: var(--border-strong); }
+
+/* Botão principal com reflexo */
+.btn-primary { position: relative; overflow: hidden; }
+.btn-primary::before {
+  content: "";
+  position: absolute; top: 0; left: -60%;
+  width: 40%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.7s var(--ease-out);
+}
+.btn-primary:hover::before { left: 120%; }
+
+/* Player do Spotify: espaço reservado enquanto carrega */
+.spotify-skeleton {
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--bg-glass, rgba(255,255,255,.04)) 0%, rgba(255,255,255,.08) 50%, var(--bg-glass, rgba(255,255,255,.04)) 100%);
+  background-size: 200% 100%;
+  animation: skeleton 1.4s linear infinite;
+}
+@keyframes skeleton { to { background-position: -200% 0; } }
+.spotify-iframe { display: block; border: 0; border-radius: 12px; opacity: 0; transition: opacity 0.5s ease; }
+.spotify-iframe.is-loaded { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-title, .hero-sona-img { animation: none; }
+  .scroll-progress { display: none; }
+}

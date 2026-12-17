@@ -23,6 +23,7 @@
 
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/sections.css" />
+  <link rel="stylesheet" href="css/motion.css" />
 </head>
 <body>
   <!-- Fundo atmosférico com profundidade e elementos flutuantes -->
@@ -168,12 +169,6 @@
             </div>
 
             <div class="spotify-header-actions">
-              <button type="button" class="btn-play-music" id="spotify-play-btn" hidden>
-                <span class="eq-bars" aria-hidden="true">
-                  <span></span><span></span><span></span>
-                </span>
-                <span id="spotify-play-btn-label">TOCAR MÚSICA</span>
-              </button>
               <a
                 id="spotify-external-link"
                 href="https://open.spotify.com/playlist/67U9VtNqfjJ8ZEY3YZG1MP"
@@ -275,12 +270,10 @@
               <div class="nova-video-frame">
                 <video
                   id="nova-video"
-                  src="assets/nova-trackers/promo.mp4"
-                  autoplay
                   muted
                   loop
                   playsinline
-                  preload="metadata"
+                  preload="none"
                   aria-label="Vídeo de apresentação Nova Trackers"
                 ></video>
                 <div class="nova-video-vignette" aria-hidden="true"></div>

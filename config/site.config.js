@@ -194,36 +194,15 @@ export const SITE_CONFIG = {
   },
 
   // --------------------------------------------------------------------------
-  // 7. PLAYER DE MÚSICA (HTML5 AUDIO PRÓPRIO)
-  // Coloque seus arquivos .mp3 ou .ogg autorizados em "assets/music/"
-  // e liste-os em "tracks" na ordem exata de reprodução.
+  // 7. PLAYLIST DO SPOTIFY
+  // Cole aqui o link da playlist (ou de um álbum/música) do Spotify.
+  // As músicas tocam direto do Spotify: o site não baixa nenhum arquivo de áudio.
   // --------------------------------------------------------------------------
   spotify: {
     playlistUrl: "https://open.spotify.com/playlist/67U9VtNqfjJ8ZEY3YZG1MP",
     title: "Playlist Oficial",
-    subtitle: "BEVILAX • Player Sequencial",
-    autoplayPromptLabel: "TOCAR MÚSICA",
-    defaultVolume: 0.25, // 25% de volume inicial
-    tracks: [
-      {
-        title: "Its is really you",
-        artist: "BEVILAX Playlist",
-        src: "assets/music/Its is really you.m4a",
-        cover: "assets/sona/sona-02.jpg",
-      },
-      {
-        title: "screaming",
-        artist: "BEVILAX Playlist",
-        src: "assets/music/screaming.m4a",
-        cover: "assets/sona/sona-02.jpg",
-      },
-      {
-        title: "Who Will Fix Me Now",
-        artist: "BEVILAX Playlist",
-        src: "assets/music/vidssave.com Who Will Fix Me Now_ 128KBPS.mp3",
-        cover: "assets/sona/sona-02.jpg",
-      },
-    ],
+    subtitle: "BEVILAX • Ouça no Spotify",
+    height: 152, // 152 = player compacto | 352 = mostra a lista de músicas
   },
 
   // --------------------------------------------------------------------------

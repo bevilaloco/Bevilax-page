@@ -34,7 +34,7 @@ const LINES = {
   sections: {
     galeria: ["essas fotos ficaram brabas", "olha eu aí! 📸"],
     redes: ["me segue em todas! 🙏", "o Discord é o melhor lugar"],
-    "nova-trackers": ["usa o cupom BEVILAX hein 😉", "full body é outro nível"],
+    "nova-trackers": ["usa meu cupomzinho? 🥺", "por favorzinho... cupom BEVILAX 🥺👉👈", "usa meu cupom, vai 🥺"],
     contato: ["manda um salve!", "bora fazer uma parceria?"],
     sobre: ["essa é a minha história", "prazer, Bevilax!"],
   },
@@ -94,6 +94,8 @@ export function initPet() {
   let bubbleTimer = 0;
   let lastSection = "";
   let lastSectionTalk = 0;
+  let lastNovaTalk = -1e9;
+  let inNova = false;
   let lastScrollY = window.scrollY;
   let lastScrollT = performance.now();
   let scrollVel = 0;
@@ -126,6 +128,17 @@ export function initPet() {
     p.style.top = `${y + H - 6}px`;
     document.body.appendChild(p);
     setTimeout(() => p.remove(), 600);
+  };
+
+  const sweat = () => {
+    const p = document.createElement("span");
+    p.className = "bevi-sweat";
+    const side = Math.random() < 0.5 ? -1 : 1;
+    p.style.left = `${x + W / 2 + side * W * 0.38}px`;
+    p.style.top = `${y + H * 0.2}px`;
+    p.style.setProperty("--dx", `${side * (18 + Math.random() * 22)}px`);
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 700);
   };
 
   const setMode = (m, ms = 0) => {
@@ -162,6 +175,12 @@ export function initPet() {
     root.classList.remove("is-hop");
     void root.offsetWidth;
     root.classList.add("is-hop");
+    if (inNova) {
+      navigator.clipboard?.writeText("BEVILAX").catch(() => {});
+      say("copiei o cupom BEVILAX pra você! 🥺💗", 3000);
+      burst(["💗", "🥺", "✦"], 8);
+      return;
+    }
     if (pokes >= 4) { say(pick(LINES.annoyed)); burst(["💢", "😤"], 4); pokes = 0; }
     else { say(pick(LINES.poke)); burst(["❤", "✦", "♪"], 5); }
   });
@@ -216,9 +235,24 @@ export function initPet() {
   const sectionIds = Object.keys(LINES.sections);
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
+      if (en.target.id === "nova-trackers") inNova = en.isIntersecting;
       if (!en.isIntersecting) return;
       const id = en.target.id;
       const now = performance.now();
+      if (id === "nova-trackers" && !hidden && now - lastNovaTalk > 15000) {
+        lastNovaTalk = now;
+        lastSection = id;
+        lastSectionTalk = now;
+        setTimeout(() => {
+          if (mode === "run") return;
+          inNova = true;
+          setMode("beg", 3800);
+          dir = "down";
+          say(pick(LINES.sections["nova-trackers"]), 3800);
+          burst(["🥺", "💗", "✦"], 5);
+        }, 700);
+        return;
+      }
       if (id !== lastSection && now - lastSectionTalk > 9000 && mode !== "run" && !hidden) {
         lastSection = id;
         lastSectionTalk = now;
@@ -260,7 +294,7 @@ export function initPet() {
     const dx = tx - x, dy = ty - y;
     const dist = Math.hypot(dx, dy);
     const running = mode === "run";
-    const canMove = mode !== "tired" && mode !== "dance" && mode !== "sleep";
+    const canMove = mode !== "tired" && mode !== "dance" && mode !== "sleep" && mode !== "beg";
     const stopAt = running ? 4 : 14;
 
     if (canMove && dist > stopAt) {
@@ -273,8 +307,11 @@ export function initPet() {
         if (mode !== "walk") setMode("walk");
       }
       frameClock += dt * (running ? 16 : 7.5);
-      frame = 1 + (Math.floor(frameClock) % 2);
+      // correndo desesperado: braços pra cima + gotas de suor
+      const panic = running && (dir === "down" || dir === "up");
+      frame = (panic ? 3 : 1) + (Math.floor(frameClock) % 2);
       if (running && Math.random() < 0.35) dust();
+      if (running && Math.random() < 0.22) sweat();
     } else {
       if (mode === "walk") setMode("idle");
       if (mode === "run" && dist <= stopAt) { setMode("tired", 1600); say(pick(LINES.tired), 1600); }

@@ -40,6 +40,7 @@
 .bevi-pet[data-mode="sleep"] .bevi-body { animation: beviSleep 2.6s ease-in-out infinite; }
 .bevi-pet[data-mode="dance"] .bevi-body { animation: beviDance 0.4s ease-in-out infinite; }
 .bevi-pet[data-mode="idle"] .bevi-body { animation: beviIdle 3s ease-in-out infinite; }
+.bevi-pet[data-mode="beg"] .bevi-body { animation: beviBeg 0.9s ease-in-out infinite; }
 .bevi-pet.is-hop .bevi-body { animation: beviHop 0.45s var(--ease-out); }
 
 @keyframes beviBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
@@ -47,6 +48,7 @@
 @keyframes beviSleep { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 0.97); } }
 @keyframes beviIdle { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(1, 0.985); } }
 @keyframes beviDance { 0%,100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-8px); } }
+@keyframes beviBeg { 0%,100% { transform: rotate(-4deg) scale(1, 1); } 50% { transform: rotate(4deg) scale(1.03, 0.96); } }
 @keyframes beviHop { 0% { transform: translateY(0) scale(1.1, 0.9); } 40% { transform: translateY(-22px) scale(0.95, 1.06); } 100% { transform: translateY(0); } }
 
 /* balão de fala */
@@ -134,6 +136,23 @@
   animation: beviDust 0.55s ease-out forwards;
 }
 @keyframes beviDust { from { transform: translate(-50%, -50%) scale(0.5); opacity: 0.8; } to { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } }
+
+/* gotas de suor quando corre */
+.bevi-sweat {
+  position: fixed;
+  z-index: 151;
+  width: 6px; height: 9px;
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: linear-gradient(#bfe9ff, #4fb3ff);
+  box-shadow: 0 0 4px rgba(120, 200, 255, 0.7);
+  pointer-events: none;
+  animation: beviSweat 0.65s ease-out forwards;
+}
+@keyframes beviSweat {
+  0% { transform: translate(-50%, 0) scale(0.6); opacity: 1; }
+  45% { transform: translate(calc(-50% + var(--dx) * 0.6), -14px) scale(1); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), 10px) scale(0.8); opacity: 0; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .bevi-pet .bevi-body { animation: none !important; }

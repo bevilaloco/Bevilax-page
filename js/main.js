@@ -4,7 +4,7 @@ import { initThemeAndMotion } from "./theme.js?v=20261217";
 import { initSonaGallery } from "./gallery.js?v=20261217";
 import { initSpotifyPlayer } from "./spotify.js?v=20261217";
 import { initMotion, staggerChildren } from "./motion.js?v=20261217";
-import { initPet } from "./pet.js?v=20261217";
+import { initPet } from "./pet.js?v=20261217b";
 
 function setText(id, text) {
   const el = document.getElementById(id);

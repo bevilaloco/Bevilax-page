@@ -13,8 +13,9 @@
 .bevi-body {
   position: absolute; inset: 0;
   pointer-events: auto;
-  cursor: pointer;
+  cursor: grab;
   transform-origin: 50% 100%;
+  touch-action: none;
 }
 .bevi-sprite {
   width: 144px; height: 212px;
@@ -39,7 +40,9 @@
 .bevi-pet[data-mode="tired"] .bevi-body { animation: beviPant 0.45s ease-in-out infinite; }
 .bevi-pet[data-mode="sleep"] .bevi-body { animation: beviSleep 2.6s ease-in-out infinite; }
 .bevi-pet[data-mode="dance"] .bevi-body { animation: beviDance 0.4s ease-in-out infinite; }
-.bevi-pet[data-mode="idle"] .bevi-body { animation: beviIdle 3s ease-in-out infinite; }
+.bevi-pet[data-mode="sit"] .bevi-body { transform: scale(1.04, 0.9); transition: transform 0.3s ease; }
+.bevi-pet[data-mode="held"] .bevi-body { animation: beviHeld 0.5s ease-in-out infinite; transform-origin: 50% 0; cursor: grabbing; }
+.bevi-pet[data-mode="held"] .bevi-shadow { opacity: 0; }
 .bevi-pet[data-mode="beg"] .bevi-body { animation: beviBeg 0.9s ease-in-out infinite; }
 .bevi-pet.is-hop .bevi-body { animation: beviHop 0.45s var(--ease-out); }
 
@@ -49,6 +52,7 @@
 @keyframes beviIdle { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(1, 0.985); } }
 @keyframes beviDance { 0%,100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-8px); } }
 @keyframes beviBeg { 0%,100% { transform: rotate(-4deg) scale(1, 1); } 50% { transform: rotate(4deg) scale(1.03, 0.96); } }
+@keyframes beviHeld { 0%,100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
 @keyframes beviHop { 0% { transform: translateY(0) scale(1.1, 0.9); } 40% { transform: translateY(-22px) scale(0.95, 1.06); } 100% { transform: translateY(0); } }
 
 /* balão de fala */

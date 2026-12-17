@@ -1,10 +1,15 @@
 /**
- * BEVI — o mascote que segue o mouse
- * - Anda atrás do cursor (4 direções, animação de passos)
- * - Conversa quando você clica nele ou passa por certas seções
- * - Rolou a página rápido? Ele sai correndo na mesma direção
- * - Parado muito tempo, ele dorme. Digite "bevilax" para ver ele dançar.
- * Sprite: assets/pet/bevi-sprite.png (linhas: frente, costas, esquerda, direita)
+ * BEVI — o mascote que vive no site
+ * - Anda sozinho pela tela, para, olha em volta, senta, dorme. Faz o que quer.
+ * - Quando o mouse chega perto, ele PARA e vira pra você (não foge).
+ * - De vez em quando ele vai até o mouse dar um oi, e depois volta pra vida dele.
+ * - Rolando a página devagar: ele anda junto. Rolando rápido: sai correndo desesperado.
+ * - Dá pra pegar ele com o mouse e arrastar (ele não gosta muito).
+ * - Clique pra conversar. Na Nova Trackers ele pede pra você usar o cupom 🥺
+ * - Digite "bevilax" no teclado pra ver ele dançar.
+ * Sprite: assets/pet/bevi-sprite.png
+ *   linhas: frente, costas, esquerda, direita
+ *   colunas: parado, passo A, passo B, correndo A, correndo B
  */
 
 const FRAME_W = 144;
@@ -13,21 +18,24 @@ const ROW = { down: 0, up: 1, left: 2, right: 3 };
 const STORAGE_KEY = "bevilax_pet_hidden";
 
 const LINES = {
-  hello: ["oi! 👋", "eae, tudo certo?", "bem-vindo ao meu cantinho!", "opa, chegou visita"],
+  hello: ["oi! 👋", "eae, tudo certo?", "opa, chegou visita", "bem-vindo!"],
+  greetMouse: ["ei, você! 👋", "tô de olho 👀", "oi oi", "que foi? 😄"],
   poke: [
-    "ei! isso faz cócegas",
-    "quer ver a galeria? desce aí 👇",
+    "isso faz cócegas",
+    "desce aí pra ver a galeria 👇",
     "segue lá no TikTok hein",
     "cola no Discord!",
-    "tô de olho em você 👀",
+    "aperta play na playlist 🎵",
     "esse óculos é estiloso, né?",
     "bora pro VRChat?",
-    "aperta play na playlist 🎵",
   ],
   annoyed: ["para de me cutucar 😤", "ok ok, já entendi!", "aaa chega!"],
-  runDown: ["AAAAH!", "calma, calma!", "pera aí!!", "tô indo, tô indo!"],
-  runUp: ["volta volta volta!", "esqueci algo lá em cima!", "ué, subiu?!"],
+  thinking: ["hmm...", "o que será que tem ali?", "🎵 la la la", "...", "que site bonito, né"],
+  runDown: ["AAAAH!", "calma, calma!", "pera aí!!"],
+  runUp: ["volta volta volta!", "ué, subiu?!", "espera eu!"],
   tired: ["ufa... 😮‍💨", "que corrida...", "me deixa respirar"],
+  held: ["me solta!! 😱", "ei ei ei!", "tô voando!"],
+  dropped: ["ufa, chão firme", "não faz mais isso 😤", "tontinho..."],
   sleep: ["zzz..."],
   wake: ["hã? tô acordado!", "não tava dormindo não"],
   dance: ["é o BEVILAX! 🕺", "sabe a senha, hein 😎"],
@@ -41,6 +49,7 @@ const LINES = {
 };
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const rand = (a, b) => a + Math.random() * (b - a);
 
 export function initPet() {
   if (window.__beviPet) return;
@@ -48,7 +57,6 @@ export function initPet() {
 
   let hidden = false;
   try { hidden = localStorage.getItem(STORAGE_KEY) === "1"; } catch {}
-
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // --- DOM ---
@@ -75,30 +83,32 @@ export function initPet() {
   const body = root.querySelector(".bevi-body");
   const sprite = root.querySelector(".bevi-sprite");
 
-  // --- Estado ---
-  const SCALE = window.innerWidth < 600 ? 0.48 : 0.66;
+  // --- Tamanho (menorzinho) ---
+  const SCALE = window.innerWidth < 600 ? 0.34 : 0.42;
   const W = FRAME_W * SCALE;
   const H = FRAME_H * SCALE;
   root.style.setProperty("--pet-scale", SCALE);
 
-  let x = window.innerWidth - W - 40;
-  let y = window.innerHeight - H - 30;
+  // --- Estado ---
+  let x = window.innerWidth * rand(0.55, 0.85);
+  let y = window.innerHeight - H - 20;
   let tx = x, ty = y;
   let dir = "down";
   let frame = 0, frameClock = 0;
-  let mode = "idle"; // idle | walk | run | tired | sleep | dance
+  let mode = "idle"; // idle | walk | run | tired | sleep | dance | beg | held | greet | sit
   let modeUntil = 0;
-  let lastActive = performance.now();
-  let mouseSeen = false;
+  let nextDecision = performance.now() + 2500;
+  let lastInteraction = performance.now();
+  let mouseX = -1e4, mouseY = -1e4, mouseMoved = 0;
+  let lastGreet = 0;
   let pokes = 0, pokeTimer = 0;
   let bubbleTimer = 0;
-  let lastSection = "";
-  let lastSectionTalk = 0;
-  let lastNovaTalk = -1e9;
-  let inNova = false;
-  let lastScrollY = window.scrollY;
-  let lastScrollT = performance.now();
-  let scrollVel = 0;
+  let lastSectionTalk = 0, lastNovaTalk = -1e9, inNova = false, lastSection = "";
+  let lastScrollY = window.scrollY, lastScrollT = performance.now(), scrollVel = 0, lastScrollEvent = 0;
+  let dragging = false, dragDX = 0, dragDY = 0, dragMoved = false;
+
+  const centerX = () => x + W / 2;
+  const centerY = () => y + H / 2;
 
   const say = (text, ms = 2600) => {
     bubble.textContent = text;
@@ -107,38 +117,26 @@ export function initPet() {
     bubbleTimer = setTimeout(() => bubble.classList.remove("is-on"), ms);
   };
 
+  const spawn = (cls, left, top, props = {}, life = 1000, text = "") => {
+    const p = document.createElement("span");
+    p.className = cls;
+    if (text) p.textContent = text;
+    p.style.left = `${left}px`;
+    p.style.top = `${top}px`;
+    for (const k in props) p.style.setProperty(k, props[k]);
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), life);
+  };
   const burst = (chars, n = 6) => {
     for (let i = 0; i < n; i++) {
-      const p = document.createElement("span");
-      p.className = "bevi-particle";
-      p.textContent = pick(chars);
-      p.style.left = `${x + W / 2}px`;
-      p.style.top = `${y + H * 0.3}px`;
-      p.style.setProperty("--dx", `${(Math.random() - 0.5) * 120}px`);
-      p.style.setProperty("--dy", `${-40 - Math.random() * 70}px`);
-      document.body.appendChild(p);
-      setTimeout(() => p.remove(), 1000);
+      spawn("bevi-particle", centerX(), y + H * 0.3,
+        { "--dx": `${rand(-55, 55)}px`, "--dy": `${rand(-100, -40)}px` }, 1000, pick(chars));
     }
   };
-
-  const dust = () => {
-    const p = document.createElement("span");
-    p.className = "bevi-dust";
-    p.style.left = `${x + W / 2 + (Math.random() - 0.5) * W * 0.6}px`;
-    p.style.top = `${y + H - 6}px`;
-    document.body.appendChild(p);
-    setTimeout(() => p.remove(), 600);
-  };
-
+  const dust = () => spawn("bevi-dust", centerX() + rand(-W * 0.3, W * 0.3), y + H - 4, {}, 600);
   const sweat = () => {
-    const p = document.createElement("span");
-    p.className = "bevi-sweat";
     const side = Math.random() < 0.5 ? -1 : 1;
-    p.style.left = `${x + W / 2 + side * W * 0.38}px`;
-    p.style.top = `${y + H * 0.2}px`;
-    p.style.setProperty("--dx", `${side * (18 + Math.random() * 22)}px`);
-    document.body.appendChild(p);
-    setTimeout(() => p.remove(), 700);
+    spawn("bevi-sweat", centerX() + side * W * 0.38, y + H * 0.2, { "--dx": `${side * rand(14, 30)}px` }, 700);
   };
 
   const setMode = (m, ms = 0) => {
@@ -147,28 +145,96 @@ export function initPet() {
     root.dataset.mode = m;
   };
 
-  const wake = () => {
-    if (mode === "sleep") { setMode("idle"); say(pick(LINES.wake)); }
-    lastActive = performance.now();
+  const faceToward = (px, py) => {
+    const dx = px - centerX(), dy = py - centerY();
+    dir = Math.abs(dx) > Math.abs(dy) * 0.9 ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
   };
 
-  // --- Entrada ---
+  const walkTo = (nx, ny) => {
+    tx = Math.max(8, Math.min(window.innerWidth - W - 8, nx));
+    ty = Math.max(70, Math.min(window.innerHeight - H - 8, ny));
+    setMode("walk");
+  };
+
+  const wake = () => {
+    if (mode === "sleep") { setMode("idle"); say(pick(LINES.wake)); }
+  };
+
+  // --- Cérebro: decide sozinho o que fazer ---
+  const decide = (now) => {
+    const r = Math.random();
+    const mouseRecent = now - mouseMoved < 4000;
+    if (mouseRecent && now - lastGreet > 20000 && r < 0.25) {
+      // vai dar um oi pro mouse (mas para antes de chegar)
+      lastGreet = now;
+      const ang = Math.atan2(centerY() - mouseY, centerX() - mouseX);
+      walkTo(mouseX + Math.cos(ang) * 70 - W / 2, mouseY + Math.sin(ang) * 70 - H / 2);
+      root.dataset.goal = "greet";
+    } else if (r < 0.65) {
+      // passeia
+      walkTo(x + rand(-320, 320), y + rand(-220, 220));
+      root.dataset.goal = "";
+    } else if (r < 0.8) {
+      // olha em volta
+      setMode("idle");
+      dir = pick(["left", "right", "down", "down"]);
+      if (Math.random() < 0.3) say(pick(LINES.thinking), 2000);
+    } else if (r < 0.9) {
+      setMode("sit", rand(4000, 7000));
+      dir = "down";
+    } else {
+      setMode("idle");
+      dir = "down";
+    }
+    nextDecision = now + rand(2500, 6000);
+  };
+
+  // --- Mouse ---
   window.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
-    mouseSeen = true;
-    // fica do lado do cursor, sem tampar o que a pessoa vai clicar
-    tx = e.clientX + 26;
-    ty = e.clientY + 18;
-    wake();
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    mouseMoved = performance.now();
+    if (dragging) {
+      dragMoved = true;
+      x = e.clientX - dragDX;
+      y = e.clientY - dragDY;
+    }
   }, { passive: true });
 
   root.addEventListener("pointerenter", () => {
     if (!root.dataset.greeted) { root.dataset.greeted = "1"; say(pick(LINES.hello)); }
   });
 
+  // pegar e arrastar
+  body.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    dragging = true;
+    dragMoved = false;
+    dragDX = e.clientX - x;
+    dragDY = e.clientY - y;
+    body.setPointerCapture?.(e.pointerId);
+    e.preventDefault();
+  });
+  const endDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    if (dragMoved) {
+      setMode("tired", 1400);
+      dir = "down";
+      say(pick(LINES.dropped), 2000);
+      for (let i = 0; i < 4; i++) dust();
+      nextDecision = performance.now() + 2500;
+    }
+  };
+  body.addEventListener("pointerup", endDrag);
+  body.addEventListener("pointercancel", endDrag);
+
   body.addEventListener("click", (e) => {
     e.stopPropagation();
+    if (dragMoved) { dragMoved = false; return; }
     wake();
+    lastInteraction = performance.now();
     pokes++;
     clearTimeout(pokeTimer);
     pokeTimer = setTimeout(() => (pokes = 0), 1500);
@@ -183,6 +249,9 @@ export function initPet() {
     }
     if (pokes >= 4) { say(pick(LINES.annoyed)); burst(["💢", "😤"], 4); pokes = 0; }
     else { say(pick(LINES.poke)); burst(["❤", "✦", "♪"], 5); }
+    setMode("idle");
+    dir = "down";
+    nextDecision = performance.now() + 3500;
   });
 
   root.querySelector(".bevi-close").addEventListener("click", (e) => {
@@ -199,53 +268,51 @@ export function initPet() {
   }
   setHidden(hidden);
 
-  // Senha secreta: digitar "bevilax"
+  // Senha secreta
   let typed = "";
   window.addEventListener("keydown", (e) => {
     if (e.key.length !== 1) return;
     typed = (typed + e.key.toLowerCase()).slice(-7);
     if (typed === "bevilax" && !hidden) {
-      setMode("dance", 2400);
-      say(pick(LINES.dance), 2400);
+      setMode("dance", 2600);
+      say(pick(LINES.dance), 2600);
       burst(["✦", "★", "♪", "❤"], 14);
     }
   });
 
-  // Rolagem rápida = sai correndo
+  // --- Rolagem ---
   window.addEventListener("scroll", () => {
     const now = performance.now();
     const dt = Math.max(16, now - lastScrollT);
-    const v = (window.scrollY - lastScrollY) / dt; // px por ms
+    const v = (window.scrollY - lastScrollY) / dt;
     scrollVel = scrollVel * 0.5 + v * 0.5;
     lastScrollY = window.scrollY;
     lastScrollT = now;
-    if (reduced || hidden) return;
+    lastScrollEvent = now;
+    if (hidden || dragging || reduced) return;
+    wake();
     if (Math.abs(scrollVel) > 1.6 && mode !== "run") {
-      wake();
       const down = scrollVel > 0;
       dir = down ? "down" : "up";
       setMode("run", 1500);
-      tx = Math.min(Math.max(x, 20), window.innerWidth - W - 20);
-      ty = down ? window.innerHeight - H - 8 : 8;
+      tx = x;
+      ty = down ? window.innerHeight - H - 8 : 72;
       say(pick(down ? LINES.runDown : LINES.runUp), 1400);
     }
   }, { passive: true });
 
-  // Comentários por seção
-  const sectionIds = Object.keys(LINES.sections);
+  // --- Seções ---
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
-      if (en.target.id === "nova-trackers") inNova = en.isIntersecting;
-      if (!en.isIntersecting) return;
       const id = en.target.id;
+      if (id === "nova-trackers") inNova = en.isIntersecting;
+      if (!en.isIntersecting || hidden) return;
       const now = performance.now();
-      if (id === "nova-trackers" && !hidden && now - lastNovaTalk > 15000) {
-        lastNovaTalk = now;
+      if (id === "nova-trackers" && now - lastNovaTalk > 15000) {
+        lastNovaTalk = lastSectionTalk = now;
         lastSection = id;
-        lastSectionTalk = now;
         setTimeout(() => {
-          if (mode === "run") return;
-          inNova = true;
+          if (mode === "run" || dragging) return;
           setMode("beg", 3800);
           dir = "down";
           say(pick(LINES.sections["nova-trackers"]), 3800);
@@ -253,25 +320,14 @@ export function initPet() {
         }, 700);
         return;
       }
-      if (id !== lastSection && now - lastSectionTalk > 9000 && mode !== "run" && !hidden) {
+      if (id !== lastSection && now - lastSectionTalk > 9000 && mode !== "run") {
         lastSection = id;
         lastSectionTalk = now;
-        setTimeout(() => { if (mode !== "run") say(pick(LINES.sections[id])); }, 900);
+        setTimeout(() => { if (mode !== "run" && !dragging) say(pick(LINES.sections[id])); }, 900);
       }
     });
   }, { threshold: 0.5 });
-  sectionIds.forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
-
-  // Sem mouse (celular): passeia no canto de baixo
-  let wanderT = 0;
-  const wander = (now) => {
-    if (mouseSeen || mode === "run") return;
-    if (now > wanderT) {
-      wanderT = now + 3500 + Math.random() * 3000;
-      tx = 16 + Math.random() * (window.innerWidth - W - 32);
-      ty = window.innerHeight - H - 16;
-    }
-  };
+  Object.keys(LINES.sections).forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
 
   window.addEventListener("resize", () => {
     x = Math.min(x, window.innerWidth - W);
@@ -285,55 +341,95 @@ export function initPet() {
     last = now;
     if (hidden) { requestAnimationFrame(tick); return; }
 
+    // tempo dos modos
     if (modeUntil && now > modeUntil) {
-      if (mode === "run") { setMode("tired", 1600); say(pick(LINES.tired), 1600); }
-      else setMode("idle");
+      if (mode === "run") { setMode("tired", 1500); dir = "down"; say(pick(LINES.tired), 1500); }
+      else { setMode("idle"); nextDecision = now + rand(800, 2000); }
     }
-    wander(now);
 
-    const dx = tx - x, dy = ty - y;
-    const dist = Math.hypot(dx, dy);
-    const running = mode === "run";
-    const canMove = mode !== "tired" && mode !== "dance" && mode !== "sleep" && mode !== "beg";
-    const stopAt = running ? 4 : 14;
+    // mouse perto = ele para e olha pra você
+    const mouseDist = Math.hypot(mouseX - centerX(), mouseY - centerY());
+    const mouseNear = mouseDist < 110 && now - mouseMoved < 3000;
+    const busy = ["run", "tired", "dance", "beg", "sleep"].includes(mode) || dragging;
 
-    if (canMove && dist > stopAt) {
-      const speed = running ? 900 : Math.min(260, 90 + dist * 1.2);
-      const step = Math.min(dist, speed * dt);
-      x += (dx / dist) * step;
-      y += (dy / dist) * step;
-      if (!running) {
-        dir = Math.abs(dx) > Math.abs(dy) * 0.8 ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
-        if (mode !== "walk") setMode("walk");
+    // rolagem devagar = anda junto
+    const slowScroll = now - lastScrollEvent < 180 && Math.abs(scrollVel) > 0.05 && mode !== "run" && !dragging && !reduced;
+
+    let moving = false;
+    let running = mode === "run";
+
+    if (dragging) {
+      setMode("held");
+      dir = "down";
+      frameClock += dt * 10;
+      frame = 3 + (Math.floor(frameClock) % 2);
+      if (Math.random() < 0.08) sweat();
+      if (!bubble.classList.contains("is-on")) say(pick(LINES.held), 1500);
+    } else if (slowScroll) {
+      dir = scrollVel > 0 ? "down" : "up";
+      const step = Math.min(120, Math.abs(scrollVel) * 260) * dt * Math.sign(scrollVel);
+      y += step;
+      tx = x; ty = y;
+      if (mode !== "walk") setMode("walk");
+      moving = true;
+      frameClock += dt * 8;
+    } else if (mouseNear && !busy) {
+      // fica parado olhando pro mouse
+      if (mode === "walk" || mode === "sit") setMode("idle");
+      faceToward(mouseX, mouseY);
+      if (root.dataset.goal === "greet") {
+        root.dataset.goal = "";
+        say(pick(LINES.greetMouse), 2000);
       }
-      frameClock += dt * (running ? 16 : 7.5);
-      // correndo desesperado: braços pra cima + gotas de suor
-      const panic = running && (dir === "down" || dir === "up");
-      frame = (panic ? 3 : 1) + (Math.floor(frameClock) % 2);
-      if (running && Math.random() < 0.35) dust();
-      if (running && Math.random() < 0.22) sweat();
+      nextDecision = Math.max(nextDecision, now + 2500);
     } else {
-      if (mode === "walk") setMode("idle");
-      if (mode === "run" && dist <= stopAt) { setMode("tired", 1600); say(pick(LINES.tired), 1600); }
-      if (mode === "dance") {
-        frameClock += dt * 6;
-        dir = ["down", "right", "up", "left"][Math.floor(frameClock) % 4];
-        frame = 1 + (Math.floor(frameClock * 2) % 2);
-      } else {
-        frame = 0;
-        if (mode === "idle" || mode === "tired") dir = mode === "tired" ? "down" : dir;
+      const dx = tx - x, dy = ty - y;
+      const dist = Math.hypot(dx, dy);
+      const canMove = mode === "walk" || mode === "run";
+      if (canMove && dist > 3) {
+        const speed = running ? 900 : 70;
+        const s = Math.min(dist, speed * dt);
+        x += (dx / dist) * s;
+        y += (dy / dist) * s;
+        if (!running) dir = Math.abs(dx) > Math.abs(dy) * 0.8 ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+        moving = true;
+        frameClock += dt * (running ? 16 : 6);
+        if (running && Math.random() < 0.35) dust();
+        if (running && Math.random() < 0.22) sweat();
+      } else if (canMove) {
+        if (running) { setMode("tired", 1500); dir = "down"; say(pick(LINES.tired), 1500); }
+        else {
+          setMode("idle");
+          if (root.dataset.goal === "greet") { faceToward(mouseX, mouseY); say(pick(LINES.greetMouse), 2000); root.dataset.goal = ""; }
+        }
       }
+      if ((mode === "idle" || mode === "sit") && now > nextDecision) decide(now);
     }
 
-    // dorme se ficar muito tempo parado
-    if (mode === "idle" && now - lastActive > 25000) {
+    // sono depois de muito tempo sem nada acontecer
+    const quiet = now - Math.max(lastInteraction, mouseMoved, lastScrollEvent);
+    if ((mode === "idle" || mode === "sit") && quiet > 30000 && !mouseNear) {
       setMode("sleep");
       dir = "down";
       say(pick(LINES.sleep), 600000);
     }
 
+    // escolhe o quadro do sprite
+    if (dragging) {
+      // já definido
+    } else if (moving) {
+      const panic = running && (dir === "down" || dir === "up");
+      frame = (panic ? 3 : 1) + (Math.floor(frameClock) % 2);
+    } else if (mode === "dance") {
+      frameClock += dt * 6;
+      dir = ["down", "right", "up", "left"][Math.floor(frameClock) % 4];
+      frame = 1 + (Math.floor(frameClock * 2) % 2);
+    } else {
+      frame = 0; // totalmente parado
+    }
+
     x = Math.max(0, Math.min(window.innerWidth - W, x));
-    y = Math.max(0, Math.min(window.innerHeight - H, y));
+    y = Math.max(64, Math.min(window.innerHeight - H, y));
     root.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     sprite.style.backgroundPosition = `${-frame * FRAME_W}px ${-ROW[dir] * FRAME_H}px`;
     requestAnimationFrame(tick);

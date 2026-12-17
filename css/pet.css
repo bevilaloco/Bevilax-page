@@ -1,0 +1,140 @@
+/* BEVI — mascote que segue o mouse */
+.bevi-pet {
+  position: fixed;
+  left: 0; top: 0;
+  z-index: 150;
+  width: calc(104px * var(--pet-scale, 0.55));
+  height: calc(188px * var(--pet-scale, 0.55));
+  pointer-events: none;
+  will-change: transform;
+}
+.bevi-pet[hidden] { display: none; }
+
+.bevi-body {
+  position: absolute; inset: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: 50% 100%;
+}
+.bevi-sprite {
+  width: 104px; height: 188px;
+  transform: scale(var(--pet-scale, 0.55));
+  transform-origin: 0 0;
+  background: url("../assets/pet/bevi-sprite.png") 0 0 no-repeat;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.35));
+}
+
+.bevi-shadow {
+  position: absolute;
+  left: 18%; right: 18%; bottom: -3px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  filter: blur(2px);
+}
+
+/* andar: balanço / correr: inclina / cansado: respira / dormir */
+.bevi-pet[data-mode="walk"] .bevi-body { animation: beviBob 0.28s ease-in-out infinite; }
+.bevi-pet[data-mode="run"] .bevi-body { animation: beviBob 0.14s ease-in-out infinite; }
+.bevi-pet[data-mode="tired"] .bevi-body { animation: beviPant 0.45s ease-in-out infinite; }
+.bevi-pet[data-mode="sleep"] .bevi-body { animation: beviSleep 2.6s ease-in-out infinite; }
+.bevi-pet[data-mode="dance"] .bevi-body { animation: beviDance 0.4s ease-in-out infinite; }
+.bevi-pet[data-mode="idle"] .bevi-body { animation: beviIdle 3s ease-in-out infinite; }
+.bevi-pet.is-hop .bevi-body { animation: beviHop 0.45s var(--ease-out); }
+
+@keyframes beviBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes beviPant { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(1.04, 0.95); } }
+@keyframes beviSleep { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(1.02, 0.97); } }
+@keyframes beviIdle { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(1, 0.985); } }
+@keyframes beviDance { 0%,100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-8px); } }
+@keyframes beviHop { 0% { transform: translateY(0) scale(1.1, 0.9); } 40% { transform: translateY(-22px) scale(0.95, 1.06); } 100% { transform: translateY(0); } }
+
+/* balão de fala */
+.bevi-bubble {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translate(-50%, 6px) scale(0.9);
+  white-space: nowrap;
+  max-width: 220px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #fff;
+  background: #16161d;
+  border: 1px solid var(--accent, #e11d48);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 14px var(--accent-glow, rgba(225,29,72,.4));
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.25s var(--ease-out);
+}
+.bevi-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%; left: 50%;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: var(--accent, #e11d48);
+}
+.bevi-bubble.is-on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+/* botão de esconder (aparece ao passar o mouse) */
+.bevi-close {
+  position: absolute;
+  top: -6px; right: -10px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong, #333);
+  background: #16161d;
+  color: #fff;
+  font-size: 13px; line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.bevi-pet:hover .bevi-close { opacity: 1; }
+
+.bevi-show {
+  position: fixed;
+  right: 16px; bottom: 16px;
+  z-index: 150;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--accent, #e11d48);
+  background: #16161d;
+  font-size: 20px;
+  cursor: pointer;
+  display: none;
+  box-shadow: 0 0 16px var(--accent-glow, rgba(225,29,72,.4));
+}
+.bevi-show.is-on { display: block; }
+
+/* partículas */
+.bevi-particle {
+  position: fixed;
+  z-index: 151;
+  pointer-events: none;
+  color: var(--accent-bright, #ff2e5b);
+  font-size: 14px;
+  animation: beviParticle 0.95s var(--ease-out) forwards;
+}
+@keyframes beviParticle {
+  from { transform: translate(-50%, 0) scale(0.6); opacity: 1; }
+  to { transform: translate(calc(-50% + var(--dx)), var(--dy)) scale(1.1); opacity: 0; }
+}
+.bevi-dust {
+  position: fixed;
+  z-index: 149;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: rgba(200, 200, 210, 0.35);
+  pointer-events: none;
+  animation: beviDust 0.55s ease-out forwards;
+}
+@keyframes beviDust { from { transform: translate(-50%, -50%) scale(0.5); opacity: 0.8; } to { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bevi-pet .bevi-body { animation: none !important; }
+}

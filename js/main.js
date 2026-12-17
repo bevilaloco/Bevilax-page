@@ -5,6 +5,7 @@ import { initSonaGallery } from "./gallery.js";
 import { initSpotifyPlayer } from "./spotify.js";
 import { initVisitorCounter } from "./counter.js";
 import { initMotion, staggerChildren } from "./motion.js";
+import { initPet } from "./pet.js";
 
 function setText(id, text) {
   const el = document.getElementById(id);
@@ -268,6 +269,7 @@ document.addEventListener("DOMContentLoaded", () => {
   staggerChildren(".socials-grid, .projects-grid, .about-highlights");
   initThemeAndMotion();
   initMotion();
+  initPet();
   initSpotifyPlayer(SITE_CONFIG.spotify);
   initVisitorCounter(SITE_CONFIG.visitorCounter);
 });

@@ -1,23 +1,29 @@
 /**
- * BEVI — o mascote que vive no site
- * - Anda sozinho pela tela, para, olha em volta, senta, dorme. Faz o que quer.
- * - Quando o mouse chega perto, ele PARA e vira pra você (não foge).
- * - De vez em quando ele vai até o mouse dar um oi, e depois volta pra vida dele.
- * - Rolando a página devagar: ele anda junto. Rolando rápido: sai correndo desesperado.
- * - Dá pra pegar ele com o mouse e arrastar (ele não gosta muito).
- * - Clique pra conversar. Na Nova Trackers ele pede pra você usar o cupom 🥺
- * - Digite "bevilax" no teclado pra ver ele dançar.
- * Sprite: assets/pet/bevi-sprite.png
- *   linhas: frente, costas, esquerda, direita
- *   colunas: parado, passo A, passo B, correndo A, correndo B
+ * MASCOTES DO SITE
+ *  - BEVI (a Sona do Bevilax)
+ *  - RUSSEL & CLAIR (o casal de mãos dadas)
+ *
+ * Cada mascote vive sozinho: anda pela tela, para, olha em volta, senta, dorme.
+ * - Mouse perto: ele para e olha pra você (não foge).
+ * - Rolando devagar: anda junto. Rolando rápido: sai correndo desesperado.
+ * - Dá pra pegar e arrastar com o mouse.
+ * - Clique pra conversar.
+ * - Quando o Bevi e o casal se encontram, eles param e conversam entre si.
+ * - Digite "bevilax" no teclado: todo mundo dança.
+ *
+ * Sprites: linhas = frente, costas, esquerda, direita
+ *          colunas = parado, passo A, passo B, correndo A, correndo B
  */
 
-const FRAME_W = 144;
-const FRAME_H = 212;
 const ROW = { down: 0, up: 1, left: 2, right: 3 };
-const STORAGE_KEY = "bevilax_pet_hidden";
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const rand = (a, b) => a + Math.random() * (b - a);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const LINES = {
+// ---------------------------------------------------------------------------
+// FALAS
+// ---------------------------------------------------------------------------
+const BEVI_LINES = {
   hello: ["oi! 👋", "eae, tudo certo?", "opa, chegou visita", "bem-vindo!"],
   greetMouse: ["ei, você! 👋", "tô de olho 👀", "oi oi", "que foi? 😄"],
   poke: [
@@ -31,15 +37,14 @@ const LINES = {
   ],
   annoyed: ["para de me cutucar 😤", "ok ok, já entendi!", "aaa chega!"],
   thinking: ["hmm...", "o que será que tem ali?", "🎵 la la la", "...", "que site bonito, né"],
+  promo: ["saiu a Nova Beast Reindeer! 🦌", "já viu minha rena nova? 🎄", "lançamento na loja! 🛍️"],
   runDown: ["AAAAH!", "calma, calma!", "pera aí!!"],
   runUp: ["volta volta volta!", "ué, subiu?!", "espera eu!"],
   tired: ["ufa... 😮‍💨", "que corrida...", "me deixa respirar"],
   held: ["me solta!! 😱", "ei ei ei!", "tô voando!"],
   dropped: ["ufa, chão firme", "não faz mais isso 😤", "tontinho..."],
-  sleep: ["zzz..."],
   wake: ["hã? tô acordado!", "não tava dormindo não"],
   dance: ["é o BEVILAX! 🕺", "sabe a senha, hein 😎"],
-  promo: ["saiu a Nova Beast Reindeer! 🦌", "já viu minha rena nova? 🎄", "lançamento na loja! 🛍️"],
   sections: {
     galeria: ["essas fotos ficaram brabas", "olha eu aí! 📸"],
     redes: ["me segue em todas! 🙏", "o Discord é o melhor lugar"],
@@ -50,74 +55,134 @@ const LINES = {
   },
 };
 
-const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-const rand = (a, b) => a + Math.random() * (b - a);
+// No casal, "R:" é o Russel e "C:" é a Clair
+const DUO_LINES = {
+  hello: ["R: eae! 🖤", "C: oiii 💕", "C: bem-vindo! ✨"],
+  greetMouse: ["C: olha, alguém! 👀", "R: e aí, beleza?", "C: oi oi 💕"],
+  poke: [
+    "C: ei! a gente tá passeando 😤",
+    "R: cuidado com o chapéu, mano",
+    "C: já viu a galeria? é linda!",
+    "R: segue o Bevilax aí 👊",
+    "C: hihi, cócegas!",
+  ],
+  annoyed: ["R: para, pô 😤", "C: assim não dá! 💢"],
+  thinking: ["C: tô com fome...", "R: hmm...", "C: 🎵 lalala", "R: que site daora"],
+  promo: ["C: viu a rena nova do Bevi? 🦌", "R: a loja na Jinxxy tá braba"],
+  runDown: ["C: AAAAH! 😱", "R: CORRE, CLAIR!", "C: me espera, Russel!"],
+  runUp: ["R: volta volta!", "C: pra cimaaa!", "R: segura minha mão!"],
+  tired: ["C: ufa... 😮‍💨", "R: cansei...", "C: nunca mais corro"],
+  held: ["C: socorro!! 😱", "R: ei, solta a gente!", "C: tá alto demais!"],
+  dropped: ["R: tá tudo bem, Clair?", "C: que susto... 💦", "R: que isso, mano"],
+  wake: ["C: hã? já acordei!", "R: ...cinco minutinhos"],
+  dance: ["C: dança comigo! 💃", "R: bora! 🕺"],
+  // conversas entre os dois (cada item é uma conversa)
+  chats: [
+    ["C: Russel, vamos ver a galeria?", "R: bora, Clair"],
+    ["C: você me ama? 💕", "R: claro que sim 🖤"],
+    ["R: tá com fome?", "C: muito! 🍜", "R: depois a gente come"],
+    ["C: que site lindo, né?", "R: o Bevilax caprichou"],
+    ["R: segura firme minha mão", "C: sempre 💕"],
+    ["C: viu a rena nova do Bevi? 🦌", "R: vi, ficou braba!"],
+  ],
+  sections: {
+    galeria: ["C: que fotos lindas! 📸", "R: essa ficou boa demais"],
+    loja: ["C: Russel, compra a rena pra mim? 🥺", "R: ...tá bom 🦌"],
+    "nova-trackers": ["R: com full body a gente dança melhor", "C: usa o cupom BEVILAX! 💕"],
+    redes: ["C: segue ele em tudo! 💕"],
+  },
+};
 
-export function initPet() {
-  if (window.__beviPet) return;
-  window.__beviPet = true;
+// Conversas quando o Bevi encontra o casal [quem fala, texto]
+const MEETINGS = [
+  [["bevi", "eae, casal! 👋"], ["duo", "C: oi, Bevi! 💕"], ["duo", "R: e aí, mano"]],
+  [["duo", "C: Bevi! vem passear com a gente"], ["bevi", "bora! 😄"]],
+  [["bevi", "vocês viram minha rena nova? 🦌"], ["duo", "C: vimos! é muito fofa 💕"], ["bevi", "😊"]],
+  [["duo", "R: Bevi, cadê teu óculos?"], ["bevi", "tá na cara, ué 😎"], ["duo", "C: hihi"]],
+  [["bevi", "vocês dois de novo de mãos dadas? 👀"], ["duo", "C: sempre! 💕"], ["duo", "R: 🖤"]],
+  [["duo", "C: Bevi, você tá suado?"], ["bevi", "alguém rolou a página rápido demais 😮‍💨"]],
+];
 
+// ---------------------------------------------------------------------------
+// FÁBRICA DE MASCOTE
+// ---------------------------------------------------------------------------
+function createPet(opts) {
+  const { id, sprite, frameW, frameH, lines, startX } = opts;
+  const storageKey = `bevilax_pet_hidden_${id}`;
   let hidden = false;
-  try { hidden = localStorage.getItem(STORAGE_KEY) === "1"; } catch {}
+  try { hidden = localStorage.getItem(storageKey) === "1"; } catch {}
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // --- DOM ---
   const root = document.createElement("div");
-  root.className = "bevi-pet";
+  root.className = `bevi-pet pet-${id}`;
   root.setAttribute("aria-hidden", "true");
   root.innerHTML = `
     <div class="bevi-bubble"></div>
     <div class="bevi-body"><div class="bevi-sprite"></div></div>
     <div class="bevi-shadow"></div>
-    <button type="button" class="bevi-close" title="Esconder o Bevi" tabindex="-1">×</button>
+    <button type="button" class="bevi-close" title="Esconder" tabindex="-1">×</button>
   `;
   document.body.appendChild(root);
 
   const showBtn = document.createElement("button");
   showBtn.type = "button";
-  showBtn.className = "bevi-show";
-  showBtn.title = "Chamar o Bevi de volta";
-  showBtn.setAttribute("aria-label", "Mostrar o mascote Bevi");
-  showBtn.textContent = "🐺";
+  showBtn.className = `bevi-show show-${id}`;
+  showBtn.title = `Chamar ${opts.name} de volta`;
+  showBtn.setAttribute("aria-label", `Mostrar ${opts.name}`);
+  showBtn.textContent = opts.showIcon;
   document.body.appendChild(showBtn);
 
   const bubble = root.querySelector(".bevi-bubble");
   const body = root.querySelector(".bevi-body");
-  const sprite = root.querySelector(".bevi-sprite");
+  const spriteEl = root.querySelector(".bevi-sprite");
 
-  // --- Tamanho (menorzinho) ---
-  const SCALE = window.innerWidth < 600 ? 0.34 : 0.42;
-  const W = FRAME_W * SCALE;
-  const H = FRAME_H * SCALE;
+  const SCALE = window.innerWidth < 600 ? opts.scaleMobile : opts.scale;
+  const W = frameW * SCALE;
+  const H = frameH * SCALE;
   root.style.setProperty("--pet-scale", SCALE);
+  root.style.setProperty("--frame-w", `${frameW}px`);
+  root.style.setProperty("--frame-h", `${frameH}px`);
+  spriteEl.style.backgroundImage = `url("${sprite}")`;
 
-  // --- Estado ---
-  let x = window.innerWidth * rand(0.55, 0.85);
-  let y = window.innerHeight - H - 20;
-  let tx = x, ty = y;
-  let dir = "down";
-  let frame = 0, frameClock = 0;
-  let mode = "idle"; // idle | walk | run | tired | sleep | dance | beg | held | greet | sit
-  let modeUntil = 0;
-  let nextDecision = performance.now() + 2500;
+  const pet = {
+    id, root, W, H,
+    x: window.innerWidth * startX,
+    y: window.innerHeight - H - 20,
+    tx: 0, ty: 0,
+    dir: "down",
+    mode: "idle",
+    hidden,
+    talking: false,
+  };
+  pet.tx = pet.x; pet.ty = pet.y;
+
+  let frame = 0, frameClock = 0, modeUntil = 0;
+  let nextDecision = performance.now() + rand(2000, 4000);
   let lastInteraction = performance.now();
-  let mouseX = -1e4, mouseY = -1e4, mouseMoved = 0;
-  let lastGreet = 0;
-  let pokes = 0, pokeTimer = 0;
-  let bubbleTimer = 0;
+  let mouseX = -1e4, mouseY = -1e4, mouseMoved = 0, lastGreet = 0;
+  let pokes = 0, pokeTimer = 0, bubbleTimer = 0;
   let lastSectionTalk = 0, lastNovaTalk = -1e9, inNova = false, lastSection = "";
   let lastScrollY = window.scrollY, lastScrollT = performance.now(), scrollVel = 0, lastScrollEvent = 0;
   let dragging = false, dragDX = 0, dragDY = 0, dragMoved = false;
 
-  const centerX = () => x + W / 2;
-  const centerY = () => y + H / 2;
+  const cx = () => pet.x + W / 2;
+  const cy = () => pet.y + H / 2;
 
   const say = (text, ms = 2600) => {
-    bubble.textContent = text;
+    // "R: ..." / "C: ..." vira o nome colorido de quem fala
+    const m = /^([RC]): (.*)$/.exec(text);
+    if (m) {
+      const who = m[1] === "R" ? "Russel" : "Clair";
+      bubble.innerHTML = `<b class="who who-${m[1]}">${who}</b> `;
+      bubble.appendChild(document.createTextNode(m[2]));
+    } else {
+      bubble.textContent = text;
+    }
     bubble.classList.add("is-on");
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(() => bubble.classList.remove("is-on"), ms);
   };
+  pet.say = say;
 
   const spawn = (cls, left, top, props = {}, life = 1000, text = "") => {
     const p = document.createElement("span");
@@ -131,67 +196,79 @@ export function initPet() {
   };
   const burst = (chars, n = 6) => {
     for (let i = 0; i < n; i++) {
-      spawn("bevi-particle", centerX(), y + H * 0.3,
+      spawn("bevi-particle", cx(), pet.y + H * 0.3,
         { "--dx": `${rand(-55, 55)}px`, "--dy": `${rand(-100, -40)}px` }, 1000, pick(chars));
     }
   };
-  const dust = () => spawn("bevi-dust", centerX() + rand(-W * 0.3, W * 0.3), y + H - 4, {}, 600);
+  pet.burst = burst;
+  const dust = () => spawn("bevi-dust", cx() + rand(-W * 0.3, W * 0.3), pet.y + H - 4, {}, 600);
   const sweat = () => {
     const side = Math.random() < 0.5 ? -1 : 1;
-    spawn("bevi-sweat", centerX() + side * W * 0.38, y + H * 0.2, { "--dx": `${side * rand(14, 30)}px` }, 700);
+    spawn("bevi-sweat", cx() + side * W * 0.38, pet.y + H * 0.2, { "--dx": `${side * rand(14, 30)}px` }, 700);
   };
 
   const setMode = (m, ms = 0) => {
-    mode = m;
+    pet.mode = m;
     modeUntil = ms ? performance.now() + ms : 0;
     root.dataset.mode = m;
   };
+  pet.setMode = setMode;
 
   const faceToward = (px, py) => {
-    const dx = px - centerX(), dy = py - centerY();
-    dir = Math.abs(dx) > Math.abs(dy) * 0.9 ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+    const dx = px - cx(), dy = py - cy();
+    pet.dir = Math.abs(dx) > Math.abs(dy) * 0.9 ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
   };
+  pet.faceToward = faceToward;
+  pet.center = () => ({ x: cx(), y: cy() });
 
   const walkTo = (nx, ny) => {
-    tx = Math.max(8, Math.min(window.innerWidth - W - 8, nx));
-    ty = Math.max(70, Math.min(window.innerHeight - H - 8, ny));
+    pet.tx = Math.max(8, Math.min(window.innerWidth - W - 8, nx));
+    pet.ty = Math.max(70, Math.min(window.innerHeight - H - 8, ny));
     setMode("walk");
   };
+  pet.walkTo = walkTo;
 
   const wake = () => {
-    if (mode === "sleep") { setMode("idle"); say(pick(LINES.wake)); }
+    if (pet.mode === "sleep") { setMode("idle"); say(pick(lines.wake)); }
   };
 
-  // --- Cérebro: decide sozinho o que fazer ---
+  // decide sozinho o que fazer
   const decide = (now) => {
     const r = Math.random();
     const mouseRecent = now - mouseMoved < 4000;
-    if (mouseRecent && now - lastGreet > 20000 && r < 0.25) {
-      // vai dar um oi pro mouse (mas para antes de chegar)
+    const friend = opts.getFriend?.();
+    if (friend && !friend.hidden && r < 0.12) {
+      // vai até o amigo
+      const f = friend.center();
+      walkTo(f.x + (cx() < f.x ? -W - 30 : 30), f.y - H / 2);
+      root.dataset.goal = "";
+    } else if (mouseRecent && now - lastGreet > 20000 && r < 0.3) {
       lastGreet = now;
-      const ang = Math.atan2(centerY() - mouseY, centerX() - mouseX);
-      walkTo(mouseX + Math.cos(ang) * 70 - W / 2, mouseY + Math.sin(ang) * 70 - H / 2);
+      const ang = Math.atan2(cy() - mouseY, cx() - mouseX);
+      walkTo(mouseX + Math.cos(ang) * 80 - W / 2, mouseY + Math.sin(ang) * 80 - H / 2);
       root.dataset.goal = "greet";
     } else if (r < 0.65) {
-      // passeia
-      walkTo(x + rand(-320, 320), y + rand(-220, 220));
+      walkTo(pet.x + rand(-320, 320), pet.y + rand(-220, 220));
       root.dataset.goal = "";
     } else if (r < 0.8) {
-      // olha em volta
       setMode("idle");
-      dir = pick(["left", "right", "down", "down"]);
-      if (Math.random() < 0.3) say(pick(Math.random() < 0.4 ? LINES.promo : LINES.thinking), 2400);
+      pet.dir = pick(["left", "right", "down", "down"]);
+      if (lines.chats && Math.random() < 0.5) {
+        opts.playChat?.(pick(lines.chats));
+      } else if (Math.random() < 0.35) {
+        say(pick(Math.random() < 0.4 ? lines.promo : lines.thinking), 2400);
+      }
     } else if (r < 0.9) {
       setMode("sit", rand(4000, 7000));
-      dir = "down";
+      pet.dir = "down";
     } else {
       setMode("idle");
-      dir = "down";
+      pet.dir = "down";
     }
     nextDecision = now + rand(2500, 6000);
   };
 
-  // --- Mouse ---
+  // --- mouse ---
   window.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
     mouseX = e.clientX;
@@ -199,22 +276,21 @@ export function initPet() {
     mouseMoved = performance.now();
     if (dragging) {
       dragMoved = true;
-      x = e.clientX - dragDX;
-      y = e.clientY - dragDY;
+      pet.x = e.clientX - dragDX;
+      pet.y = e.clientY - dragDY;
     }
   }, { passive: true });
 
   root.addEventListener("pointerenter", () => {
-    if (!root.dataset.greeted) { root.dataset.greeted = "1"; say(pick(LINES.hello)); }
+    if (!root.dataset.greeted) { root.dataset.greeted = "1"; say(pick(lines.hello)); }
   });
 
-  // pegar e arrastar
   body.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     dragging = true;
     dragMoved = false;
-    dragDX = e.clientX - x;
-    dragDY = e.clientY - y;
+    dragDX = e.clientX - pet.x;
+    dragDY = e.clientY - pet.y;
     body.setPointerCapture?.(e.pointerId);
     e.preventDefault();
   });
@@ -223,8 +299,8 @@ export function initPet() {
     dragging = false;
     if (dragMoved) {
       setMode("tired", 1400);
-      dir = "down";
-      say(pick(LINES.dropped), 2000);
+      pet.dir = "down";
+      say(pick(lines.dropped), 2000);
       for (let i = 0; i < 4; i++) dust();
       nextDecision = performance.now() + 2500;
     }
@@ -243,16 +319,16 @@ export function initPet() {
     root.classList.remove("is-hop");
     void root.offsetWidth;
     root.classList.add("is-hop");
-    if (inNova) {
+    if (inNova && id === "bevi") {
       navigator.clipboard?.writeText("BEVILAX").catch(() => {});
       say("copiei o cupom BEVILAX pra você! 🥺💗", 3000);
       burst(["💗", "🥺", "✦"], 8);
       return;
     }
-    if (pokes >= 4) { say(pick(LINES.annoyed)); burst(["💢", "😤"], 4); pokes = 0; }
-    else { say(pick(LINES.poke)); burst(["❤", "✦", "♪"], 5); }
+    if (pokes >= 4) { say(pick(lines.annoyed)); burst(["💢", "😤"], 4); pokes = 0; }
+    else { say(pick(lines.poke)); burst(id === "duo" ? ["💕", "🖤", "✦"] : ["❤", "✦", "♪"], 5); }
     setMode("idle");
-    dir = "down";
+    pet.dir = "down";
     nextDecision = performance.now() + 3500;
   });
 
@@ -260,29 +336,25 @@ export function initPet() {
     e.stopPropagation();
     setHidden(true);
   });
-  showBtn.addEventListener("click", () => { setHidden(false); say("voltei! 😁"); });
+  showBtn.addEventListener("click", () => { setHidden(false); say(pick(lines.hello)); });
 
   function setHidden(v) {
-    hidden = v;
+    pet.hidden = v;
     root.hidden = v;
     showBtn.classList.toggle("is-on", v);
-    try { localStorage.setItem(STORAGE_KEY, v ? "1" : "0"); } catch {}
+    try { localStorage.setItem(storageKey, v ? "1" : "0"); } catch {}
+    opts.onVisibility?.();
   }
   setHidden(hidden);
 
-  // Senha secreta
-  let typed = "";
-  window.addEventListener("keydown", (e) => {
-    if (e.key.length !== 1) return;
-    typed = (typed + e.key.toLowerCase()).slice(-7);
-    if (typed === "bevilax" && !hidden) {
-      setMode("dance", 2600);
-      say(pick(LINES.dance), 2600);
-      burst(["✦", "★", "♪", "❤"], 14);
-    }
-  });
+  pet.dance = () => {
+    if (pet.hidden) return;
+    setMode("dance", 2600);
+    say(pick(lines.dance), 2600);
+    burst(["✦", "★", "♪", "❤"], 10);
+  };
 
-  // --- Rolagem ---
+  // --- rolagem ---
   window.addEventListener("scroll", () => {
     const now = performance.now();
     const dt = Math.max(16, now - lastScrollT);
@@ -291,154 +363,259 @@ export function initPet() {
     lastScrollY = window.scrollY;
     lastScrollT = now;
     lastScrollEvent = now;
-    if (hidden || dragging || reduced) return;
+    if (pet.hidden || dragging || reduced) return;
     wake();
-    if (Math.abs(scrollVel) > 1.6 && mode !== "run") {
+    if (Math.abs(scrollVel) > 1.6 && pet.mode !== "run") {
       const down = scrollVel > 0;
-      dir = down ? "down" : "up";
+      pet.dir = down ? "down" : "up";
       setMode("run", 1500);
-      tx = x;
-      ty = down ? window.innerHeight - H - 8 : 72;
-      say(pick(down ? LINES.runDown : LINES.runUp), 1400);
+      pet.tx = pet.x;
+      pet.ty = down ? window.innerHeight - H - 8 : 72;
+      // o casal fala um pouco depois do Bevi pra não embolar
+      setTimeout(() => say(pick(down ? lines.runDown : lines.runUp), 1400), id === "duo" ? 350 : 0);
     }
   }, { passive: true });
 
-  // --- Seções ---
+  // --- seções ---
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => {
-      const id = en.target.id;
-      if (id === "nova-trackers") inNova = en.isIntersecting;
-      if (!en.isIntersecting || hidden) return;
+      const sid = en.target.id;
+      if (sid === "nova-trackers") inNova = en.isIntersecting;
+      if (!en.isIntersecting || pet.hidden || pet.talking) return;
       const now = performance.now();
-      if (id === "nova-trackers" && now - lastNovaTalk > 15000) {
+      if (sid === "nova-trackers" && id === "bevi" && now - lastNovaTalk > 15000) {
         lastNovaTalk = lastSectionTalk = now;
-        lastSection = id;
+        lastSection = sid;
         setTimeout(() => {
-          if (mode === "run" || dragging) return;
+          if (pet.mode === "run" || dragging) return;
           setMode("beg", 3800);
-          dir = "down";
-          say(pick(LINES.sections["nova-trackers"]), 3800);
+          pet.dir = "down";
+          say(pick(lines.sections["nova-trackers"]), 3800);
           burst(["🥺", "💗", "✦"], 5);
         }, 700);
         return;
       }
-      if (id !== lastSection && now - lastSectionTalk > 9000 && mode !== "run") {
-        lastSection = id;
+      if (sid !== lastSection && now - lastSectionTalk > 9000 && pet.mode !== "run") {
+        lastSection = sid;
         lastSectionTalk = now;
-        setTimeout(() => { if (mode !== "run" && !dragging) say(pick(LINES.sections[id])); }, 900);
+        // o casal comenta depois do Bevi
+        setTimeout(() => {
+          if (pet.mode !== "run" && !dragging && !pet.talking) say(pick(lines.sections[sid]));
+        }, id === "duo" ? 3200 : 900);
       }
     });
   }, { threshold: 0.5 });
-  Object.keys(LINES.sections).forEach((id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  Object.keys(lines.sections).forEach((sid) => { const el = document.getElementById(sid); if (el) io.observe(el); });
 
   window.addEventListener("resize", () => {
-    x = Math.min(x, window.innerWidth - W);
-    y = Math.min(y, window.innerHeight - H);
+    pet.x = Math.min(pet.x, window.innerWidth - W);
+    pet.y = Math.min(pet.y, window.innerHeight - H);
   });
 
-  // --- Loop ---
+  // --- loop ---
   let last = performance.now();
-  const tick = (now) => {
+  pet.tick = (now) => {
     const dt = Math.min(50, now - last) / 1000;
     last = now;
-    if (hidden) { requestAnimationFrame(tick); return; }
+    if (pet.hidden) return;
 
-    // tempo dos modos
     if (modeUntil && now > modeUntil) {
-      if (mode === "run") { setMode("tired", 1500); dir = "down"; say(pick(LINES.tired), 1500); }
+      if (pet.mode === "run") { setMode("tired", 1500); pet.dir = "down"; say(pick(lines.tired), 1500); }
       else { setMode("idle"); nextDecision = now + rand(800, 2000); }
     }
 
-    // mouse perto = ele para e olha pra você
-    const mouseDist = Math.hypot(mouseX - centerX(), mouseY - centerY());
-    const mouseNear = mouseDist < 110 && now - mouseMoved < 3000;
-    const busy = ["run", "tired", "dance", "beg", "sleep"].includes(mode) || dragging;
-
-    // rolagem devagar = anda junto
-    const slowScroll = now - lastScrollEvent < 180 && Math.abs(scrollVel) > 0.05 && mode !== "run" && !dragging && !reduced;
+    const mouseDist = Math.hypot(mouseX - cx(), mouseY - cy());
+    const mouseNear = mouseDist < Math.max(110, W * 0.8) && now - mouseMoved < 3000;
+    const busy = ["run", "tired", "dance", "beg", "sleep", "chat"].includes(pet.mode) || dragging;
+    const slowScroll = now - lastScrollEvent < 180 && Math.abs(scrollVel) > 0.05 && pet.mode !== "run" && !dragging && !reduced;
 
     let moving = false;
-    let running = mode === "run";
+    const running = pet.mode === "run";
 
     if (dragging) {
       setMode("held");
-      dir = "down";
+      pet.dir = "down";
       frameClock += dt * 10;
       frame = 3 + (Math.floor(frameClock) % 2);
       if (Math.random() < 0.08) sweat();
-      if (!bubble.classList.contains("is-on")) say(pick(LINES.held), 1500);
+      if (!bubble.classList.contains("is-on")) say(pick(lines.held), 1500);
     } else if (slowScroll) {
-      dir = scrollVel > 0 ? "down" : "up";
-      const step = Math.min(120, Math.abs(scrollVel) * 260) * dt * Math.sign(scrollVel);
-      y += step;
-      tx = x; ty = y;
-      if (mode !== "walk") setMode("walk");
+      pet.dir = scrollVel > 0 ? "down" : "up";
+      pet.y += Math.min(120, Math.abs(scrollVel) * 260) * dt * Math.sign(scrollVel);
+      pet.tx = pet.x; pet.ty = pet.y;
+      if (pet.mode !== "walk") setMode("walk");
       moving = true;
       frameClock += dt * 8;
+    } else if (pet.mode === "chat") {
+      // conversando: fica parado olhando pro amigo (definido de fora)
     } else if (mouseNear && !busy) {
-      // fica parado olhando pro mouse
-      if (mode === "walk" || mode === "sit") setMode("idle");
+      if (pet.mode === "walk" || pet.mode === "sit") setMode("idle");
       faceToward(mouseX, mouseY);
       if (root.dataset.goal === "greet") {
         root.dataset.goal = "";
-        say(pick(LINES.greetMouse), 2000);
+        say(pick(lines.greetMouse), 2000);
       }
       nextDecision = Math.max(nextDecision, now + 2500);
     } else {
-      const dx = tx - x, dy = ty - y;
+      const dx = pet.tx - pet.x, dy = pet.ty - pet.y;
       const dist = Math.hypot(dx, dy);
-      const canMove = mode === "walk" || mode === "run";
+      const canMove = pet.mode === "walk" || pet.mode === "run";
       if (canMove && dist > 3) {
-        const speed = running ? 900 : 70;
+        const speed = running ? 900 : opts.walkSpeed;
         const s = Math.min(dist, speed * dt);
-        x += (dx / dist) * s;
-        y += (dy / dist) * s;
-        if (!running) dir = Math.abs(dx) > Math.abs(dy) * 0.8 ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
+        pet.x += (dx / dist) * s;
+        pet.y += (dy / dist) * s;
+        if (!running) pet.dir = Math.abs(dx) > Math.abs(dy) * 0.8 ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up");
         moving = true;
         frameClock += dt * (running ? 16 : 6);
         if (running && Math.random() < 0.35) dust();
         if (running && Math.random() < 0.22) sweat();
       } else if (canMove) {
-        if (running) { setMode("tired", 1500); dir = "down"; say(pick(LINES.tired), 1500); }
+        if (running) { setMode("tired", 1500); pet.dir = "down"; say(pick(lines.tired), 1500); }
         else {
           setMode("idle");
-          if (root.dataset.goal === "greet") { faceToward(mouseX, mouseY); say(pick(LINES.greetMouse), 2000); root.dataset.goal = ""; }
+          if (root.dataset.goal === "greet") { faceToward(mouseX, mouseY); say(pick(lines.greetMouse), 2000); root.dataset.goal = ""; }
         }
       }
-      if ((mode === "idle" || mode === "sit") && now > nextDecision) decide(now);
+      if ((pet.mode === "idle" || pet.mode === "sit") && now > nextDecision) decide(now);
     }
 
-    // sono depois de muito tempo sem nada acontecer
     const quiet = now - Math.max(lastInteraction, mouseMoved, lastScrollEvent);
-    if ((mode === "idle" || mode === "sit") && quiet > 30000 && !mouseNear) {
+    if ((pet.mode === "idle" || pet.mode === "sit") && quiet > 30000 && !mouseNear) {
       setMode("sleep");
-      dir = "down";
-      say(pick(LINES.sleep), 600000);
+      pet.dir = "down";
+      say("zzz...", 600000);
     }
 
-    // escolhe o quadro do sprite
     if (dragging) {
       // já definido
     } else if (moving) {
-      const panic = running && (dir === "down" || dir === "up");
+      const panic = running && (pet.dir === "down" || pet.dir === "up");
       frame = (panic ? 3 : 1) + (Math.floor(frameClock) % 2);
-    } else if (mode === "dance") {
+    } else if (pet.mode === "dance") {
       frameClock += dt * 6;
-      dir = ["down", "right", "up", "left"][Math.floor(frameClock) % 4];
+      pet.dir = ["down", "right", "up", "left"][Math.floor(frameClock) % 4];
       frame = 1 + (Math.floor(frameClock * 2) % 2);
     } else {
-      frame = 0; // totalmente parado
+      frame = 0;
     }
 
-    x = Math.max(0, Math.min(window.innerWidth - W, x));
-    y = Math.max(64, Math.min(window.innerHeight - H, y));
-    root.classList.toggle("edge-right", x > window.innerWidth - W - 110);
-    root.classList.toggle("edge-left", x < 110);
-    root.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-    sprite.style.backgroundPosition = `${-frame * FRAME_W}px ${-ROW[dir] * FRAME_H}px`;
-    requestAnimationFrame(tick);
+    pet.x = Math.max(0, Math.min(window.innerWidth - W, pet.x));
+    pet.y = Math.max(64, Math.min(window.innerHeight - H, pet.y));
+    root.classList.toggle("edge-right", pet.x + W / 2 > window.innerWidth - 120);
+    root.classList.toggle("edge-left", pet.x + W / 2 < 120);
+    root.style.transform = `translate3d(${pet.x.toFixed(1)}px, ${pet.y.toFixed(1)}px, 0)`;
+    spriteEl.style.backgroundPosition = `${-frame * frameW}px ${-ROW[pet.dir] * frameH}px`;
   };
 
-  setTimeout(() => { if (!hidden) say(pick(LINES.hello)); }, 1800);
-  requestAnimationFrame(tick);
+  pet.stopFor = (ms) => {
+    setMode("chat");
+    pet.talking = true;
+    nextDecision = performance.now() + ms + 1500;
+  };
+  pet.release = () => {
+    pet.talking = false;
+    if (pet.mode === "chat") setMode("idle");
+  };
+
+  return pet;
+}
+
+// ---------------------------------------------------------------------------
+// INICIALIZAÇÃO + INTERAÇÃO ENTRE OS MASCOTES
+// ---------------------------------------------------------------------------
+export function initPet() {
+  if (window.__beviPet) return;
+  window.__beviPet = true;
+
+  let bevi, duo;
+  let lastMeeting = -1e9;
+  let duoChatting = false;
+
+  const playChat = async (lines) => {
+    if (duoChatting) return;
+    duoChatting = true;
+    for (const l of lines) {
+      if (duo.mode === "run" || duo.hidden) break;
+      duo.say(l, 2300);
+      await wait(2300);
+    }
+    duoChatting = false;
+  };
+
+  bevi = createPet({
+    id: "bevi",
+    name: "o Bevi",
+    showIcon: "🐺",
+    sprite: "assets/pet/bevi-sprite.png",
+    frameW: 144,
+    frameH: 212,
+    scale: 0.42,
+    scaleMobile: 0.34,
+    walkSpeed: 70,
+    startX: 0.7,
+    lines: BEVI_LINES,
+    getFriend: () => duo,
+  });
+
+  duo = createPet({
+    id: "duo",
+    name: "Russel e Clair",
+    showIcon: "💕",
+    sprite: "assets/pet/duo-sprite.png",
+    frameW: 270,
+    frameH: 196,
+    scale: 0.42,
+    scaleMobile: 0.32,
+    walkSpeed: 55,
+    startX: 0.18,
+    lines: DUO_LINES,
+    getFriend: () => bevi,
+    playChat,
+  });
+
+  // quando os dois se encontram, param e conversam
+  const meet = async () => {
+    lastMeeting = performance.now();
+    const script = pick(MEETINGS);
+    const total = script.length * 2300;
+    bevi.stopFor(total);
+    duo.stopFor(total);
+    const b = bevi.center(), d = duo.center();
+    bevi.faceToward(d.x, d.y);
+    duo.faceToward(b.x, b.y);
+    for (const [who, text] of script) {
+      if (bevi.mode !== "chat" || duo.mode !== "chat") break;
+      (who === "bevi" ? bevi : duo).say(text, 2300);
+      await wait(2300);
+    }
+    if (Math.random() < 0.4) { bevi.burst(["❤", "✦"], 3); duo.burst(["💕", "✦"], 3); }
+    bevi.release();
+    duo.release();
+  };
+
+  // senha secreta: todo mundo dança
+  let typed = "";
+  window.addEventListener("keydown", (e) => {
+    if (e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-7);
+    if (typed === "bevilax") { bevi.dance(); duo.dance(); }
+  });
+
+  const loop = (now) => {
+    bevi.tick(now);
+    duo.tick(now);
+
+    if (!bevi.hidden && !duo.hidden && now - lastMeeting > 25000 && !duoChatting) {
+      const b = bevi.center(), d = duo.center();
+      const near = Math.hypot(b.x - d.x, b.y - d.y) < (bevi.W + duo.W) * 0.75;
+      const calm = (m) => m === "idle" || m === "walk" || m === "sit";
+      if (near && calm(bevi.mode) && calm(duo.mode)) meet();
+    }
+    requestAnimationFrame(loop);
+  };
+
+  setTimeout(() => { if (!bevi.hidden) bevi.say(pick(BEVI_LINES.hello)); }, 1800);
+  setTimeout(() => { if (!duo.hidden) duo.say(pick(DUO_LINES.hello)); }, 3600);
+  requestAnimationFrame(loop);
 }

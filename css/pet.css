@@ -3,8 +3,8 @@
   position: fixed;
   left: 0; top: 0;
   z-index: 150;
-  width: calc(144px * var(--pet-scale, 0.55));
-  height: calc(212px * var(--pet-scale, 0.55));
+  width: calc(var(--frame-w, 144px) * var(--pet-scale, 0.55));
+  height: calc(var(--frame-h, 212px) * var(--pet-scale, 0.55));
   pointer-events: none;
   will-change: transform;
 }
@@ -18,10 +18,10 @@
   touch-action: none;
 }
 .bevi-sprite {
-  width: 144px; height: 212px;
+  width: var(--frame-w, 144px); height: var(--frame-h, 212px);
   transform: scale(var(--pet-scale, 0.55));
   transform-origin: 0 0;
-  background: url("../assets/pet/bevi-sprite.png") 0 0 no-repeat;
+  background-repeat: no-repeat;
   filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.35));
 }
 
@@ -169,3 +169,12 @@
 .bevi-pet.edge-left .bevi-bubble { left: -4px; transform: translate(0, 6px) scale(0.9); }
 .bevi-pet.edge-left .bevi-bubble.is-on { transform: translate(0, 0) scale(1); }
 .bevi-pet.edge-left .bevi-bubble::after { left: 14px; margin-left: 0; }
+
+/* nomes no balão do casal */
+.bevi-bubble .who { font-weight: 800; margin-right: 2px; }
+.bevi-bubble .who-R { color: #ff5a5a; }
+.bevi-bubble .who-C { color: #ffd27a; }
+.pet-duo .bevi-bubble { border-color: #ff7ab8; }
+.pet-duo .bevi-shadow { left: 22%; right: 22%; }
+/* botões de chamar de volta empilhados */
+.show-duo { bottom: 68px; border-color: #ff7ab8; }

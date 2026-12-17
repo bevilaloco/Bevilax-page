@@ -1,10 +1,10 @@
-import { SITE_CONFIG } from "../config/site.config.js?v=20261217e";
-import { getSocialIcon } from "./icons.js?v=20261217e";
-import { initThemeAndMotion } from "./theme.js?v=20261217e";
-import { initSonaGallery } from "./gallery.js?v=20261217e";
-import { initSpotifyPlayer } from "./spotify.js?v=20261217e";
-import { initMotion, staggerChildren } from "./motion.js?v=20261217e";
-import { initPet } from "./pet.js?v=20261217e";
+import { SITE_CONFIG } from "../config/site.config.js?v=20261217f";
+import { getSocialIcon } from "./icons.js?v=20261217f";
+import { initThemeAndMotion } from "./theme.js?v=20261217f";
+import { initSonaGallery } from "./gallery.js?v=20261217f";
+import { initSpotifyPlayer } from "./spotify.js?v=20261217f";
+import { initMotion, staggerChildren } from "./motion.js?v=20261217f";
+import { initPet } from "./pet.js?v=20261217f";
 
 function setText(id, text) {
   const el = document.getElementById(id);

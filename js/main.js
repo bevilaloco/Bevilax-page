@@ -1,10 +1,10 @@
-import { SITE_CONFIG } from "../config/site.config.js?v=20261217d";
-import { getSocialIcon } from "./icons.js?v=20261217d";
-import { initThemeAndMotion } from "./theme.js?v=20261217";
-import { initSonaGallery } from "./gallery.js?v=20261217";
-import { initSpotifyPlayer } from "./spotify.js?v=20261217";
-import { initMotion, staggerChildren } from "./motion.js?v=20261217";
-import { initPet } from "./pet.js?v=20261217d";
+import { SITE_CONFIG } from "../config/site.config.js?v=20261217e";
+import { getSocialIcon } from "./icons.js?v=20261217e";
+import { initThemeAndMotion } from "./theme.js?v=20261217e";
+import { initSonaGallery } from "./gallery.js?v=20261217e";
+import { initSpotifyPlayer } from "./spotify.js?v=20261217e";
+import { initMotion, staggerChildren } from "./motion.js?v=20261217e";
+import { initPet } from "./pet.js?v=20261217e";
 
 function setText(id, text) {
   const el = document.getElementById(id);
@@ -270,6 +270,15 @@ function hydrateStore() {
   setText("store-cta-label", st.ctaLabel);
   setText("store-launch-label", st.launchLabel);
   setText("hero-store-pill-text", st.heroPill);
+  setText("store-price", st.price);
+  const feats = document.getElementById("store-features");
+  if (feats) {
+    if (st.features?.length) feats.innerHTML = st.features.map((f) => `<li>${f}</li>`).join("");
+    else feats.remove();
+  }
+  const all = document.getElementById("store-all-link");
+  if (all) { if (st.storeUrl) all.href = st.storeUrl; else all.remove(); }
+  if (!st.price) document.getElementById("store-price")?.remove();
   if (!st.launch) {
     document.getElementById("store-launch-badge")?.remove();
     document.querySelector(".nav-new-dot")?.remove();

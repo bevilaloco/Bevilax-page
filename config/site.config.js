@@ -184,16 +184,19 @@ export const SITE_CONFIG = {
   // Quando lançar um produto, mude "launch" para true para mostrar o selo.
   // --------------------------------------------------------------------------
   store: {
-    url: "https://jinxxy.com/bevilax",
-    launch: false,
+    url: "https://jinxxy.com/bevilax/1wCLS", // link do produto em destaque
+    storeUrl: "https://jinxxy.com/bevilax", // link da loja inteira
+    launch: true, // true = mostra o selo de lançamento
     launchLabel: "LANÇAMENTO",
-    heroPill: "Minha loja na Jinxxy",
-    eyebrow: "LOJA OFICIAL • JINXXY",
-    heading: "Minha Loja na Jinxxy",
-    text: "Avatares, assets e criações para VRChat feitos por mim. Dá uma passada lá e segue a loja pra não perder nada.",
-    ctaLabel: "Visitar a loja",
-    image: "assets/sona/sona-06.jpg",
-    imageAlt: "Sona de BEVILAX — loja na Jinxxy",
+    heroPill: "Novo: Nova Beast Reindeer 🦌",
+    eyebrow: "NOVO NA LOJA • JINXXY",
+    heading: "Nova Beast: Reindeer Season 🦌",
+    text: "Pacote de inverno para a Nova Beast: textura exclusiva, chifres de rena, cauda, meias combinando e nariz animado.",
+    features: ["Textura exclusiva", "Chifres + cauda", "Meias", "Nariz animado", "AudioLink"],
+    price: "US$ 12,50",
+    ctaLabel: "Comprar agora",
+    image: "https://jinxxy-c.jinxxy-cdn.com/cdn-cgi/image/width=900,format=auto,onerror=redirect/8795765c-f80c-56a6-b078-5195752894b3/4054195337546433967/1053684302075603968.png",
+    imageAlt: "Nova Beast Reindeer Season — avatar de inverno da loja BEVILAX",
   },
 
   // --------------------------------------------------------------------------

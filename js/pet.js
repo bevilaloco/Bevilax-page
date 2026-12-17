@@ -39,13 +39,14 @@ const LINES = {
   sleep: ["zzz..."],
   wake: ["hã? tô acordado!", "não tava dormindo não"],
   dance: ["é o BEVILAX! 🕺", "sabe a senha, hein 😎"],
+  promo: ["saiu a Nova Beast Reindeer! 🦌", "já viu minha rena nova? 🎄", "lançamento na loja! 🛍️"],
   sections: {
     galeria: ["essas fotos ficaram brabas", "olha eu aí! 📸"],
     redes: ["me segue em todas! 🙏", "o Discord é o melhor lugar"],
     "nova-trackers": ["usa meu cupomzinho? 🥺", "por favorzinho... cupom BEVILAX 🥺👉👈", "usa meu cupom, vai 🥺"],
     contato: ["manda um salve!", "bora fazer uma parceria?"],
     sobre: ["essa é a minha história", "prazer, Bevilax!"],
-    loja: ["olha minha lojinha! 🛍️", "dá uma passada na Jinxxy 👀", "segue a loja lá, vai 🥺"],
+    loja: ["olha minha rena nova! 🦌", "Nova Beast Reindeer saiu! 🎄", "compra a rena, vai 🥺🦌"],
   },
 };
 
@@ -179,7 +180,7 @@ export function initPet() {
       // olha em volta
       setMode("idle");
       dir = pick(["left", "right", "down", "down"]);
-      if (Math.random() < 0.3) say(pick(LINES.thinking), 2000);
+      if (Math.random() < 0.3) say(pick(Math.random() < 0.4 ? LINES.promo : LINES.thinking), 2400);
     } else if (r < 0.9) {
       setMode("sit", rand(4000, 7000));
       dir = "down";

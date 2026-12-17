@@ -3,7 +3,6 @@ import { getSocialIcon } from "./icons.js";
 import { initThemeAndMotion } from "./theme.js";
 import { initSonaGallery } from "./gallery.js";
 import { initSpotifyPlayer } from "./spotify.js";
-import { initVisitorCounter } from "./counter.js";
 import { initMotion, staggerChildren } from "./motion.js";
 import { initPet } from "./pet.js";
 
@@ -271,5 +270,4 @@ document.addEventListener("DOMContentLoaded", () => {
   initMotion();
   initPet();
   initSpotifyPlayer(SITE_CONFIG.spotify);
-  initVisitorCounter(SITE_CONFIG.visitorCounter);
 });
